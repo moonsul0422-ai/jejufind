@@ -3,234 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ff6b00">
+<meta name="theme-color" content="#F6F6F4">
 <meta name="format-detection" content="telephone=no">
-<title>🍊 제주 최신 유행 맛집 TOP 50</title>
+<title>제주 맛집 TOP 50</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
-    --orange:#ff6b00;
-    --orange-2:#ff9540;
-    --orange-soft:#fff3e9;
-    --ink:#1b1a18;
-    --muted:#7a736d;
-    --line:#efe7e0;
-    --bg:#faf7f3;
-    --card:#ffffff;
-    --gold:#e8a317;
-    --silver:#9aa4ae;
-    --bronze:#c0763f;
+    --bg:#F6F6F4;
+    --card:#FFFFFF;
+    --ink:#111315;
+    --ink-2:#3A3C3E;
+    --muted:#86837C;
+    --muted-2:#A9A59D;
+    --hair:rgba(17,19,21,.07);
+    --hair-2:rgba(17,19,21,.12);
+    --coral:#FF5A1F;
     --safe-b:env(safe-area-inset-bottom,0px);
+    --hdr:182px;
+    --ease:cubic-bezier(.22,1,.36,1);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *,*::before,*::after{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
     background:var(--bg);color:var(--ink);
     height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
-    -webkit-text-size-adjust:100%;
-    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   }
+  button{font-family:inherit}
+  a{color:inherit}
 
-  /* ── header ───────────────────────────── */
-  header{
-    flex:0 0 auto;padding:14px 16px 10px;
-    background:linear-gradient(180deg,#fff6ee 0%,#faf7f3 100%);
-    border-bottom:1px solid var(--line);
+  /* ── 글래스 상단 바 ─────────────────────────── */
+  #topbar{
+    position:fixed;top:0;left:0;right:0;z-index:1100;
+    padding:12px 16px 10px;
+    background:rgba(246,246,244,.80);
+    -webkit-backdrop-filter:blur(18px) saturate(180%);
+    backdrop-filter:blur(18px) saturate(180%);
+    border-bottom:1px solid var(--hair);
   }
-  .title{
-    display:flex;align-items:center;gap:6px;
-    font-size:18px;font-weight:800;letter-spacing:-.4px;line-height:1.25;
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
+  .brand h1{
+    margin:0;display:flex;align-items:baseline;gap:6px;
+    font-size:18px;font-weight:800;letter-spacing:-.045em;line-height:1.1;
   }
-  .title .em{font-size:19px}
-  .sub{
-    margin:3px 0 10px;font-size:11.5px;color:var(--muted);letter-spacing:-.2px;
-    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  .brand h1 span{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:var(--coral)}
+  .brand .kicker{margin:3px 0 0;font-size:10.5px;font-weight:500;letter-spacing:-.01em;color:var(--muted-2)}
+
+  .seg{position:relative;display:flex;flex:0 0 auto;padding:3px;border-radius:999px;background:rgba(17,19,21,.06)}
+  .seg .thumb{
+    position:absolute;top:3px;left:3px;width:58px;height:calc(100% - 6px);border-radius:999px;
+    background:#fff;box-shadow:0 1px 3px rgba(17,19,21,.11);
+    transition:transform .28s var(--ease);
   }
-  .sub .dot{width:3px;height:3px;border-radius:50%;background:#cfc6be;display:inline-block}
-  .search{position:relative}
-  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.45}
+  .seg[data-active="map"] .thumb{transform:translateX(58px)}
+  .seg-btn{
+    position:relative;z-index:1;width:58px;height:28px;padding:0;border:0;background:none;
+    color:var(--muted);font-size:12px;font-weight:650;letter-spacing:-.02em;cursor:pointer;
+    transition:color .2s;
+  }
+  .seg-btn.on{color:var(--ink)}
+
+  .searchwrap{position:relative;margin-top:10px}
+  .searchwrap > svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#A9A59D;pointer-events:none}
   #q{
-    width:100%;height:42px;border-radius:12px;border:1px solid var(--line);
-    background:#fff;padding:0 38px 0 36px;font-size:16px;color:var(--ink);
-    outline:none;font-family:inherit;
+    width:100%;height:40px;border:1px solid var(--hair);border-radius:12px;
+    background:rgba(255,255,255,.92);padding:0 38px 0 36px;
+    font-family:inherit;font-size:16px;font-weight:500;letter-spacing:-.02em;color:var(--ink);
+    outline:none;transition:border-color .2s,box-shadow .2s,background .2s;
   }
-  #q::placeholder{color:#a8a09a}
-  #q:focus{border-color:var(--orange-2);box-shadow:0 0 0 3px rgba(255,107,0,.09)}
+  #q::placeholder{color:#A9A59D;font-weight:450}
+  #q:focus{border-color:rgba(255,90,31,.45);box-shadow:0 0 0 3px rgba(255,90,31,.08);background:#fff}
+  #q::-webkit-search-cancel-button{display:none}
   #qClear{
-    position:absolute;right:6px;top:50%;transform:translateY(-50%);
-    width:28px;height:28px;border:0;border-radius:50%;background:#f1ebe5;color:#8a827b;
-    font-size:12px;line-height:1;cursor:pointer;display:none;
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:24px;height:24px;border:0;border-radius:50%;background:#EFEEEA;color:#86837C;
+    display:none;place-items:center;cursor:pointer;
   }
-  #qClear.on{display:block}
+  #qClear.on{display:grid}
 
-  /* ── tabs ─────────────────────────────── */
-  nav.tabs{
-    flex:0 0 auto;display:flex;gap:6px;padding:8px 16px 0;background:var(--bg);
-  }
-  .tab{
-    flex:1;height:38px;border:0;border-radius:11px;background:#f1ebe5;color:#7a736d;
-    font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.3px;cursor:pointer;
-    transition:.18s;
-  }
-  .tab.on{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,0,.28)}
-
-  /* ── filters ──────────────────────────── */
-  .filters{flex:0 0 auto;background:var(--bg);padding:8px 0 8px;border-bottom:1px solid var(--line)}
-  .chiprow{display:flex;gap:6px;overflow-x:auto;padding:2px 16px;scrollbar-width:none}
+  .chips{margin-top:10px}
+  .chiprow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:1px 0}
   .chiprow::-webkit-scrollbar{display:none}
   .chiprow + .chiprow{margin-top:6px}
   .chip{
-    flex:0 0 auto;height:31px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
-    background:#fff;color:#5f5952;font-family:inherit;font-size:12.5px;font-weight:600;
-    letter-spacing:-.3px;cursor:pointer;white-space:nowrap;transition:.15s;
+    flex:0 0 auto;height:30px;padding:0 13px;border:0;border-radius:999px;
+    background:#EDECE8;color:#5F6163;font-size:12.5px;font-weight:600;letter-spacing:-.02em;
+    white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,transform .12s;
   }
-  .chip.on{background:#201c18;border-color:#201c18;color:#fff}
-  .chip.cat.on{background:var(--orange-soft);border-color:#ffcda3;color:#c24f00}
+  .chip.on{background:var(--ink);color:#fff}
+  .chip:active{transform:scale(.97)}
 
-  /* ── main ─────────────────────────────── */
+  body.map-mode .searchwrap,
+  body.map-mode .chips{display:none}
+
+  /* ── 레이아웃 ───────────────────────────────── */
   main{flex:1 1 auto;position:relative;min-height:0}
-  #listView{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px calc(24px + var(--safe-b))}
+  #listView{
+    position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;scrollbar-width:none;
+    padding:calc(var(--hdr) + 4px) 14px calc(30px + var(--safe-b));
+  }
+  #listView::-webkit-scrollbar{display:none}
   #mapView{position:absolute;inset:0}
-  #map{position:absolute;inset:0;background:#e8f0e8}
-  .leaflet-container{font-family:inherit}
 
-  .countbar{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding:2px 2px 8px;font-size:12px;color:var(--muted);
+  .listmeta{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    padding:2px 2px 10px;font-size:11.5px;font-weight:500;letter-spacing:-.01em;color:var(--muted-2);
   }
-  .countbar b{color:var(--orange);font-size:13px}
+  .listmeta b{color:var(--ink);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  #filterText{
+    max-width:62%;text-align:right;color:var(--muted);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
 
-  /* ── card ─────────────────────────────── */
+  /* ── 리스트 카드 ────────────────────────────── */
   .card{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:13px 14px 12px;margin-bottom:9px;position:relative;
-    box-shadow:0 1px 2px rgba(28,24,20,.03);
+    background:var(--card);border:1px solid var(--hair);border-radius:18px;
+    padding:14px 14px 12px;margin-bottom:9px;transition:background .15s;
   }
-  .card.top{border-color:#ffd9b8;background:linear-gradient(180deg,#fffaf5 0%,#fff 55%)}
-  .chead{display:flex;gap:9px;align-items:flex-start}
-  .rank{
-    flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border-radius:9px;
-    background:var(--orange-soft);color:#c24f00;font-weight:800;font-size:14px;
-    display:flex;align-items:center;justify-content:center;letter-spacing:-.5px;
+  .card:active{background:#FDFDFC}
+  .head{display:flex;gap:12px;align-items:flex-start}
+  .idx{
+    flex:0 0 auto;min-width:26px;padding-top:2px;
+    font-size:19px;font-weight:750;line-height:1;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;color:#C6C2BA;
   }
-  .rank.r1{background:linear-gradient(140deg,#ffd76e,#e8a317);color:#5c3a00;box-shadow:0 2px 6px rgba(232,163,23,.3)}
-  .rank.r2{background:linear-gradient(140deg,#e6ebf0,#9aa4ae);color:#2f3941;box-shadow:0 2px 6px rgba(154,164,174,.3)}
-  .rank.r3{background:linear-gradient(140deg,#e8bd9c,#c0763f);color:#4a250d;box-shadow:0 2px 6px rgba(192,118,63,.28)}
-  .who{flex:1 1 auto;min-width:0}
-  .nm{font-size:15.5px;font-weight:800;letter-spacing:-.45px;line-height:1.25;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .medal{font-size:12px}
-  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
-  .tag{
-    font-size:10.5px;font-weight:700;letter-spacing:-.2px;padding:2px 6px;border-radius:5px;
-    background:#f5f1ec;color:#6f675f;
+  .idx.top{color:var(--coral)}
+  .titles{flex:1 1 auto;min-width:0}
+  .namerow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .namerow h2{
+    margin:0;font-size:15px;font-weight:750;line-height:1.3;
+    letter-spacing:-.035em;color:var(--ink);
   }
-  .tag.area{background:#eef4ff;color:#2f5aa8}
-  .tag.src{background:#fff2e4;color:#b85400}
+  .src{
+    flex:0 0 auto;margin-top:1px;padding:2px 6px;border:1px solid var(--hair);border-radius:6px;
+    font-size:9.5px;font-weight:600;letter-spacing:-.01em;color:#8E8A83;white-space:nowrap;
+  }
+  .sub{margin:3px 0 0;font-size:11.5px;font-weight:500;letter-spacing:-.01em;color:var(--muted)}
   .sig{
-    margin:8px 0 0;font-size:13px;font-weight:700;color:#2b2622;letter-spacing:-.3px;
+    margin:11px 0 0;padding-top:10px;border-top:1px solid var(--hair);
+    display:flex;gap:7px;align-items:baseline;
+    font-size:12.5px;font-weight:650;letter-spacing:-.02em;color:var(--ink-2);
   }
-  .sig .lbl{color:var(--orange);font-size:10.5px;font-weight:800;margin-right:4px;letter-spacing:0}
-  .reason{margin:3px 0 0;font-size:12.5px;color:#6f675f;line-height:1.5;letter-spacing:-.2px}
+  .sig em{flex:0 0 auto;font-style:normal;font-size:9.5px;font-weight:750;letter-spacing:.04em;color:var(--coral)}
+  .sig span{min-width:0}
+  .reason{margin:3px 0 0;font-size:12.5px;font-weight:450;line-height:1.55;letter-spacing:-.015em;color:#6E6B66}
   .addr{
-    margin:7px 0 0;font-size:11.8px;color:#9a928b;letter-spacing:-.2px;
-    display:flex;gap:4px;align-items:flex-start;line-height:1.35;
+    margin:7px 0 0;display:flex;gap:4px;align-items:flex-start;
+    font-size:10.5px;font-weight:450;line-height:1.4;letter-spacing:-.01em;color:#A9A59D;
   }
-  .acts{display:flex;gap:6px;margin-top:10px}
+  .addr svg{flex:0 0 auto;margin-top:1px}
+  .acts{display:flex;gap:6px;margin-top:12px}
   .btn{
-    flex:1;height:35px;border-radius:9px;border:1px solid var(--line);background:#fff;
-    font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.4px;color:#5f5952;
-    display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;
-    text-decoration:none;white-space:nowrap;overflow:hidden;padding:0 4px;
+    flex:1;height:34px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    border:1px solid var(--hair);border-radius:999px;background:#fff;color:var(--ink-2);
+    font-size:11.5px;font-weight:650;letter-spacing:-.02em;text-decoration:none;
+    white-space:nowrap;cursor:pointer;transition:transform .12s,background .15s;
   }
-  .btn.primary{flex:1.45;background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 3px 9px rgba(255,107,0,.22)}
-  .btn:active{transform:scale(.98)}
+  .btn svg{flex:0 0 auto}
+  .btn.primary{flex:1.25;background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn:active{transform:scale(.975)}
+  .btn.primary:active{background:#000}
 
-  .empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;line-height:1.6}
-  .empty button{margin-top:12px;border:0;background:var(--orange);color:#fff;font-family:inherit;
-    font-size:13px;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer}
-
-  /* ── map markers ──────────────────────── */
-  .pin-wrap{background:none;border:0}
-  .pin{
-    width:32px;height:38px;position:relative;display:flex;align-items:flex-start;justify-content:center;
+  .empty{padding:56px 24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7;letter-spacing:-.01em}
+  .empty button{
+    margin-top:16px;height:36px;padding:0 18px;border:0;border-radius:999px;
+    background:var(--ink);color:#fff;font-size:12px;font-weight:650;cursor:pointer;
   }
-  .pin span{
-    display:flex;align-items:center;justify-content:center;
-    width:30px;height:30px;border-radius:10px 10px 10px 3px;
-    background:var(--orange);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.4px;
-    border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.22);
-    transform:rotate(-45deg);
-  }
-  .pin span i{transform:rotate(45deg);font-style:normal}
-  .pin.t1 span{background:linear-gradient(140deg,#ffd76e,#e8a317);color:#5c3a00}
-  .pin.t2 span{background:linear-gradient(140deg,#e6ebf0,#9aa4ae);color:#26313a}
-  .pin.t3 span{background:linear-gradient(140deg,#e8bd9c,#c0763f);color:#4a250d}
-  .pin.sel span{background:#1b1a18;color:#ffd0a3;border-color:#ffd0a3;transform:rotate(-45deg) scale(1.16)}
+  .foot{margin:22px 4px 0;font-size:10.5px;line-height:1.75;letter-spacing:-.01em;color:#A9A59D;text-align:center}
 
+  /* ── 지도 ───────────────────────────────────── */
+  #map{position:absolute;inset:0;background:#E9EAE6}
+  .leaflet-container{font-family:inherit;background:#E9EAE6}
   .mapbadge{
-    position:absolute;left:12px;top:12px;z-index:500;background:rgba(255,255,255,.95);
-    border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:11.5px;
-    font-weight:700;color:#4b453f;box-shadow:0 2px 8px rgba(0,0,0,.08)
+    position:absolute;left:14px;top:calc(var(--hdr) + 12px);z-index:520;
+    display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;
+    background:rgba(255,255,255,.88);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border:1px solid rgba(17,19,21,.08);box-shadow:0 3px 14px rgba(17,19,21,.08);
+    font-size:11.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2);
   }
-  .leaflet-top.leaflet-right .leaflet-control-zoom{margin-top:10px;margin-right:10px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-  .mapbadge b{color:var(--orange)}
+  .mapbadge b{color:var(--coral);font-weight:750;font-variant-numeric:tabular-nums}
+  .leaflet-top.leaflet-right{margin-top:calc(var(--hdr) + 6px)}
+  .leaflet-control-zoom{
+    border:0!important;border-radius:12px!important;overflow:hidden;
+    box-shadow:0 3px 14px rgba(17,19,21,.12)!important;
+  }
+  .leaflet-control-zoom a{
+    width:34px!important;height:34px!important;line-height:32px!important;
+    background:rgba(255,255,255,.94)!important;color:var(--ink)!important;
+    border-bottom-color:var(--hair)!important;font-size:16px!important;font-weight:500;
+  }
+  .leaflet-control-zoom a:hover{background:#fff!important}
+  .leaflet-control-attribution{
+    background:rgba(255,255,255,.62)!important;color:#B4B0A8!important;
+    font-size:9px!important;padding:1px 5px!important;
+  }
+  .leaflet-control-attribution a{color:#8E8A83!important}
 
-  /* ── bottom sheet ─────────────────────── */
+  /* 순위 마커 */
+  .mk-wrap{background:none;border:0}
+  .mk{
+    position:relative;width:30px;height:30px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--ink);color:#fff;border:2px solid #fff;
+    font-size:11px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+    box-shadow:0 3px 10px rgba(17,19,21,.22);
+    transition:transform .22s var(--ease),background .22s;
+  }
+  .mk.t{background:var(--coral);box-shadow:0 3px 10px rgba(255,90,31,.26),0 0 0 4px rgba(255,90,31,.10)}
+  .mk.sel{
+    background:var(--coral);transform:scale(1.16);
+    box-shadow:0 4px 14px rgba(255,90,31,.40);
+  }
+  .mk.sel::after{
+    content:"";position:absolute;inset:-6px;border-radius:999px;
+    border:2px solid rgba(255,90,31,.5);animation:pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{transform:scale(.8);opacity:.9}
+    70%{transform:scale(1.3);opacity:0}
+    100%{transform:scale(1.3);opacity:0}
+  }
+
+  /* ── 바텀시트 ───────────────────────────────── */
   .sheet{
     position:absolute;left:0;right:0;bottom:0;z-index:900;
-    background:#fff;border-radius:18px 18px 0 0;padding:8px 16px calc(14px + var(--safe-b));
-    box-shadow:0 -8px 28px rgba(20,16,12,.18);
-    transform:translateY(0);transition:transform .25s ease;
-    max-height:62%;overflow-y:auto;
+    background:#fff;border-radius:24px 24px 0 0;
+    padding:6px 18px calc(16px + var(--safe-b));
+    box-shadow:0 -10px 40px rgba(17,19,21,.14);
+    max-height:78%;overflow-y:auto;overscroll-behavior:contain;
+    transform:translateY(110%);visibility:hidden;
+    transition:transform .34s var(--ease),visibility .34s;
   }
-  .sheet.hide{transform:translateY(115%)}
-  .sheet-grip{width:36px;height:4px;border-radius:99px;background:#e2dad3;margin:2px auto 10px}
+  .sheet.on{transform:translateY(0);visibility:visible}
+  .grip{width:40px;height:4px;border-radius:999px;background:#E3E1DC;margin:6px auto 14px}
   .sheet-close{
-    position:absolute;right:10px;top:8px;width:28px;height:28px;border:0;border-radius:50%;
-    background:#f3eee8;color:#7a736d;font-size:13px;cursor:pointer;
+    position:absolute;right:14px;top:16px;width:30px;height:30px;
+    border:0;border-radius:50%;background:#F2F1EE;color:#6E6B66;
+    display:grid;place-items:center;cursor:pointer;
   }
-  .srow{display:flex;gap:9px;align-items:flex-start}
-  .snm{font-size:16px;font-weight:800;letter-spacing:-.45px;line-height:1.25;padding-right:28px}
-  .smeta{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
-  .ssig{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:-.3px}
-  .sreason{margin:4px 0 0;font-size:12.5px;color:#6f675f;line-height:1.5}
-  .saddr{margin:8px 0 0;font-size:11.5px;color:#9a928b;line-height:1.4}
-  .sacts{display:flex;gap:7px;margin-top:12px}
-  .sacts .btn{height:38px;font-size:12px}
-
-  .foot{margin:18px 2px 0;font-size:10.5px;color:#a79f98;line-height:1.6;text-align:center}
+  .shead{display:flex;gap:12px;align-items:flex-start;padding-right:34px}
+  .shead .idx{font-size:22px;padding-top:1px;min-width:30px}
+  .shead h3{margin:0;font-size:17px;font-weight:750;line-height:1.3;letter-spacing:-.04em;color:var(--ink)}
+  .shead .sub{margin-top:4px}
+  .ssig{
+    margin:14px 0 0;padding-top:12px;border-top:1px solid var(--hair);
+    display:flex;gap:7px;align-items:baseline;
+    font-size:13px;font-weight:650;letter-spacing:-.02em;color:var(--ink-2);
+  }
+  .ssig em{flex:0 0 auto;font-style:normal;font-size:10px;font-weight:750;letter-spacing:.04em;color:var(--coral)}
+  .sreason{margin:5px 0 0;font-size:12.5px;font-weight:450;line-height:1.6;letter-spacing:-.015em;color:#6E6B66}
+  .saddr{margin:9px 0 0;display:flex;gap:4px;align-items:flex-start;font-size:10.5px;color:#A9A59D;line-height:1.45}
+  .saddr svg{flex:0 0 auto;margin-top:1px}
+  .sacts{display:flex;gap:7px;margin-top:15px}
+  .sacts .btn{height:42px;font-size:12px}
+  .sacts .btn.primary{flex:1.4}
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="title"><span class="em">🍊</span><span>제주 최신 유행 맛집 TOP 50</span></div>
-  <div class="sub">
-    <span><b style="color:#c24f00">2026.11.28</b> 기준</span>
-    <span class="dot"></span>
-    <span>카카오맵 · 구글 지도로 위치 검증</span>
+<header id="topbar">
+  <div class="bar">
+    <div class="brand">
+      <h1>제주 맛집 <span>TOP 50</span></h1>
+      <p class="kicker">2026.11.28 기준 · 편집 50곳</p>
+    </div>
+    <div class="seg" id="seg" data-active="list" role="tablist" aria-label="보기 방식">
+      <span class="thumb" aria-hidden="true"></span>
+      <button type="button" class="seg-btn on" data-tab="list" role="tab" aria-selected="true">리스트</button>
+      <button type="button" class="seg-btn" data-tab="map" role="tab" aria-selected="false">지도</button>
+    </div>
   </div>
-  <div class="search">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a827b" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-    <input id="q" type="search" inputmode="search" placeholder="가게명 · 메뉴 · 지역 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button id="qClear" aria-label="검색어 지우기">✕</button>
+  <div class="searchwrap">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+    <input id="q" type="search" inputmode="search" placeholder="가게명 · 메뉴 · 지역 검색" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="맛집 검색">
+    <button id="qClear" type="button" aria-label="검색어 지우기">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </button>
+  </div>
+  <div class="chips">
+    <div class="chiprow" id="areaChips" role="group" aria-label="권역"></div>
+    <div class="chiprow" id="catChips" role="group" aria-label="카테고리"></div>
   </div>
 </header>
 
-<nav class="tabs">
-  <button class="tab on" data-tab="list">📋 순위 리스트</button>
-  <button class="tab" data-tab="map">🗺️ 지도 보기</button>
-</nav>
-
-<div class="filters">
-  <div class="chiprow" id="areaChips"></div>
-  <div class="chiprow" id="catChips"></div>
-</div>
-
 <main>
   <section id="listView">
-    <div class="countbar"><span id="countText"></span><span id="filterText"></span></div>
+    <div class="listmeta"><span>총 <b id="countNum">50</b>곳</span><span id="filterText">2026.11.28 기준</span></div>
     <div id="cards"></div>
     <div class="empty" id="emptyList" hidden>
       조건에 맞는 맛집이 없어요.<br>다른 권역이나 검색어로 찾아보세요.
@@ -244,10 +310,12 @@
 
   <section id="mapView" hidden>
     <div id="map"></div>
-    <div class="mapbadge" id="mapBadge"></div>
-    <div class="sheet hide" id="sheet">
-      <div class="sheet-grip"></div>
-      <button class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+    <div class="mapbadge" id="mapBadge">지도에 <b>50</b>곳</div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-label="맛집 정보">
+      <div class="grip" aria-hidden="true"></div>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
       <div id="sheetBody"></div>
     </div>
   </section>
@@ -259,10 +327,20 @@ const PLACES = [{"rank": 1,"name": "고집돌우럭 제주공항점","area": "�
 const AREAS = ["전체","제주시","애월·한림","서귀포·중문","성산·구좌·조천"];
 const CATS  = ["전체","고기·한식","해산물·회","면·분식","카페·베이커리","양식·기타"];
 
-const state = { tab:"list", area:"전체", cat:"전체", q:"" };
+const state = { tab:"list", area:"전체", cat:"전체", q:"", sel:null };
 
 const $ = (id) => document.getElementById(id);
 const norm = (s) => (s||"").toLowerCase().replace(/\s+/g,"");
+const esc = (s)=> String(s).replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const pad = (n)=> String(n).padStart(2,"0");
+const kakaoUrl = (name)=> "https://map.kakao.com/link/search/" + encodeURIComponent(name + " 제주");
+const naverUrl = (name)=> "https://map.naver.com/p/search/" + encodeURIComponent(name + " 제주");
+
+const ICON = {
+  pin:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  map:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>',
+  list:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>'
+};
 
 function matches(p){
   if(state.area !== "전체" && p.area !== state.area) return false;
@@ -272,67 +350,63 @@ function matches(p){
   const hay = norm([p.name, p.signature, p.area, p.category, p.address, p.reason, p.sourceTag].join(" "));
   return hay.indexOf(k) >= 0;
 }
-function filtered(){ return PLACES.filter(matches); }
+const filtered = () => PLACES.filter(matches);
 
-/* ── chips ─────────────────────────────── */
+/* ── 필 칩 ─────────────────────────────────── */
 function buildChips(){
   const ar = $("areaChips"), cr = $("catChips");
   ar.innerHTML = ""; cr.innerHTML = "";
   AREAS.forEach(v=>{
     const b = document.createElement("button");
-    b.type="button"; b.className="chip";
-    b.textContent = v;   // 전체 · 제주시 · 애월·한림 …
+    b.type="button"; b.className="chip"; b.textContent=v;
+    b.setAttribute("aria-pressed","false");
     b.onclick = ()=>{ state.area=v; refresh(); };
     ar.appendChild(b);
   });
   CATS.forEach(v=>{
     const b = document.createElement("button");
-    b.type="button"; b.className="chip cat";
-    b.textContent = v;   // 전체 · 고기·한식 …
+    b.type="button"; b.className="chip"; b.textContent=v;
+    b.setAttribute("aria-pressed","false");
     b.onclick = ()=>{ state.cat=v; refresh(); };
     cr.appendChild(b);
   });
   syncChips();
 }
-
-// 칩은 한 번만 만들고 활성 상태만 토글 (검색 중 스크롤 위치 유지)
 function syncChips(){
   Array.prototype.forEach.call($("areaChips").children, (b,i)=>{
-    b.classList.toggle("on", AREAS[i] === state.area);
+    const on = AREAS[i] === state.area;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   Array.prototype.forEach.call($("catChips").children, (b,i)=>{
-    b.classList.toggle("on", CATS[i] === state.cat);
+    const on = CATS[i] === state.cat;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
 }
 
-/* ── list ──────────────────────────────── */
-const esc = (s)=> String(s).replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const kakaoUrl = (name)=> "https://map.kakao.com/link/search/" + encodeURIComponent(name + " 제주");
-const naverUrl = (name)=> "https://map.naver.com/p/search/" + encodeURIComponent(name + " 제주");
-
+/* ── 리스트 ────────────────────────────────── */
 function cardHTML(p){
   const top = p.rank <= 3 ? " top" : "";
-  const medal = p.rank===1 ? "🥇" : p.rank===2 ? "🥈" : p.rank===3 ? "🥉" : "";
   return `
-  <article class="card${top}" data-id="${p.rank}">
-    <div class="chead">
-      <div class="rank r${p.rank<=3?p.rank:""}">${p.rank}</div>
-      <div class="who">
-        <div class="nm">${esc(p.name)}${medal?`<span class="medal">${medal}</span>`:""}</div>
-        <div class="tags">
-          <span class="tag area">${esc(p.area)}</span>
-          <span class="tag">${esc(p.category)}</span>
-          <span class="tag src">${esc(p.sourceTag)}</span>
+  <article class="card" data-id="${p.rank}">
+    <div class="head">
+      <span class="idx${top}">${pad(p.rank)}</span>
+      <div class="titles">
+        <div class="namerow">
+          <h2>${esc(p.name)}</h2>
+          <span class="src">${esc(p.sourceTag)}</span>
         </div>
+        <p class="sub">${esc(p.area)} · ${esc(p.category)}</p>
       </div>
     </div>
-    <p class="sig"><span class="lbl">대표</span>${esc(p.signature)}</p>
+    <p class="sig"><em>대표</em><span>${esc(p.signature)}</span></p>
     <p class="reason">${esc(p.reason)}</p>
-    <p class="addr">📍 ${esc(p.address)}</p>
+    <p class="addr">${ICON.pin}${esc(p.address)}</p>
     <div class="acts">
-      <button type="button" class="btn primary" data-map="${p.rank}">📍 지도에서 보기</button>
-      <a class="btn" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">🗺️ 카카오맵</a>
-      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버지도</a>
+      <button type="button" class="btn primary" data-map="${p.rank}">${ICON.map}지도 보기</button>
+      <a class="btn" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">카카오맵</a>
+      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버</a>
     </div>
   </article>`;
 }
@@ -340,12 +414,12 @@ function cardHTML(p){
 function renderList(){
   const rows = filtered();
   $("cards").innerHTML = rows.map(cardHTML).join("");
-  $("countText").innerHTML = `총 <b>${rows.length}</b>곳 / 50곳`;
+  $("countNum").textContent = rows.length;
   const parts = [];
-  if(state.area!=="전체") parts.push(state.area);
-  if(state.cat!=="전체") parts.push(state.cat);
-  if(state.q.trim()) parts.push(`'${state.q.trim()}'`);
-  $("filterText").textContent = parts.length ? parts.join(" · ") : "";
+  if(state.area !== "전체") parts.push(state.area);
+  if(state.cat  !== "전체") parts.push(state.cat);
+  if(state.q.trim()) parts.push("'" + state.q.trim() + "'");
+  $("filterText").textContent = parts.length ? parts.join(" · ") : "2026.11.28 기준";
   $("emptyList").hidden = rows.length > 0;
 
   $("cards").querySelectorAll("[data-map]").forEach(el=>{
@@ -353,29 +427,29 @@ function renderList(){
   });
 }
 
-/* ── map ───────────────────────────────── */
+/* ── 지도 ──────────────────────────────────── */
 let map = null;
 const markers = {};
 
 function pinIcon(p){
-  const t = p.rank<=3 ? ` t${p.rank}` : "";
+  const cls = "mk" + (p.rank <= 3 ? " t" : "");
   return L.divIcon({
-    className:"pin-wrap",
-    html:`<div class="pin${t}" data-pin="${p.rank}"><span><i>${p.rank}</i></span></div>`,
-    iconSize:[32,38], iconAnchor:[16,36]
+    className:"mk-wrap",
+    html:`<div class="${cls}" data-pin="${p.rank}">${pad(p.rank)}</div>`,
+    iconSize:[30,30], iconAnchor:[15,15]
   });
 }
 
 function ensureMap(){
   if(map) return;
-  map = L.map("map", { zoomControl:false, attributionControl:false, preferCanvas:false })
-           .setView([33.38, 126.55], 10);
+  map = L.map("map", { zoomControl:false, attributionControl:false })
+         .setView([33.38, 126.55], 10);
   L.control.zoom({ position:"topright" }).addTo(map);
   L.control.attribution({ position:"bottomleft", prefix:false }).addTo(map);
   const googleTiles = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}", {
-    subdomains: ["0", "1", "2", "3"],
+    subdomains: ["0","1","2","3"],
     maxZoom: 20,
-    attribution: '&copy; Google'
+    attribution: "&copy; Google"
   }).addTo(map);
   let fallbackAdded = false;
   googleTiles.on("tileerror", ()=>{
@@ -383,10 +457,10 @@ function ensureMap(){
     fallbackAdded = true;
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 19,
-      attribution: '&copy; Esri'
+      attribution: "&copy; Esri"
     }).addTo(map);
   });
-  map.on("click", ()=>{ $("sheet").classList.add("hide"); highlight(-1); });
+  map.on("click", ()=>{ closeSheet(); });
 }
 
 function drawMarkers(){
@@ -398,50 +472,55 @@ function drawMarkers(){
     m.on("click", ()=> selectPlace(p.rank, true));
     markers[p.rank] = m;
   });
-  $("mapBadge").innerHTML = `지도에 <b>${rows.length}</b>곳 표시 중`;
+  const badge = $("mapBadge");
+  badge.innerHTML = `지도에 <b>${rows.length}</b>곳`;
+  if(state.sel !== null && markers[state.sel]) applySel(state.sel);
   if(rows.length === 1){
     map.setView([rows[0].lat, rows[0].lng], 15);
   } else if(rows.length > 1){
     const b = L.latLngBounds(rows.map(p=>[p.lat,p.lng]));
-    map.fitBounds(b, { padding:[36,36], maxZoom:14 });
+    map.fitBounds(b, { padding:[36,60], maxZoom:14 });
   }
 }
 
-function highlight(rank){
+function applySel(rank){
   Object.keys(markers).forEach(k=>{
     const el = markers[k].getElement();
     if(!el) return;
-    const pin = el.querySelector(".pin");
-    if(pin) pin.classList.toggle("sel", Number(k) === rank);
+    const mk = el.querySelector(".mk");
+    const on = Number(k) === rank;
+    if(mk) mk.classList.toggle("sel", on);
+    markers[k].setZIndexOffset(on ? 1000 : 0);
   });
 }
 
-let currentSheet = null;
+function closeSheet(){
+  $("sheet").classList.remove("on");
+  state.sel = null;
+  applySel(-1);
+}
+
 function selectPlace(rank, fly){
   const p = PLACES.find(x=>x.rank === rank);
   if(!p) return;
-  if(fly && map) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration:.55 });
-  setTimeout(()=>highlight(rank), fly ? 260 : 0);
-  currentSheet = rank;
+  state.sel = rank;
+  applySel(rank);
+  if(fly && map) focusPlace(p);
   $("sheetBody").innerHTML = `
-    <div class="srow">
-      <div class="rank r${p.rank<=3?p.rank:""}">${p.rank}</div>
-      <div class="who">
-        <div class="snm">${esc(p.name)}</div>
-        <div class="smeta">
-          <span class="tag area">${esc(p.area)}</span>
-          <span class="tag">${esc(p.category)}</span>
-          <span class="tag src">${esc(p.sourceTag)}</span>
-        </div>
+    <div class="shead">
+      <span class="idx${p.rank<=3?" top":""}">${pad(p.rank)}</span>
+      <div class="titles">
+        <h3>${esc(p.name)}</h3>
+        <p class="sub">${esc(p.area)} · ${esc(p.category)} · ${esc(p.sourceTag)}</p>
       </div>
     </div>
-    <p class="ssig"><span class="lbl">대표</span>${esc(p.signature)}</p>
+    <p class="ssig"><em>대표</em><span>${esc(p.signature)}</span></p>
     <p class="sreason">${esc(p.reason)}</p>
-    <p class="saddr">📍 ${esc(p.address)}</p>
+    <p class="saddr">${ICON.pin}${esc(p.address)}</p>
     <div class="sacts">
-      <a class="btn primary" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">🗺️ 카카오맵</a>
-      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버지도</a>
-      <button type="button" class="btn" id="sheetList">📋 리스트</button>
+      <a class="btn primary" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">카카오맵에서 열기</a>
+      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버</a>
+      <button type="button" class="btn" id="sheetList">${ICON.list}리스트</button>
     </div>`;
   const sl = $("sheetList");
   if(sl) sl.addEventListener("click", ()=>{
@@ -449,44 +528,74 @@ function selectPlace(rank, fly){
     const card = document.querySelector('.card[data-id="'+p.rank+'"]');
     if(card) card.scrollIntoView({ behavior:"smooth", block:"center" });
   });
-  $("sheet").classList.remove("hide");
+  $("sheet").classList.add("on");
+}
+
+/* 선택 핀이 시트에 가리지 않도록 화면 중심을 살짝 위로 */
+function focusPlace(p){
+  const z = Math.max(map.getZoom(), 15);
+  const pt = map.project([p.lat, p.lng], z);
+  pt.y += 120;
+  const center = map.unproject(pt, z);
+  map.flyTo(center, z, { duration:.6 });
 }
 
 function showOnMap(rank){
   const p = PLACES.find(x=>x.rank === rank);
   if(!p) return;
   if(!filtered().some(x=>x.rank === rank)){
-    state.area = "전체"; state.cat = "전체"; state.q = ""; $("q").value = ""; $("qClear").classList.remove("on");
+    state.area = "전체"; state.cat = "전체"; state.q = "";
+    $("q").value = ""; $("qClear").classList.remove("on");
     syncChips(); renderList();
   }
   setTab("map");
-  setTimeout(()=>{ if(map){ map.invalidateSize(); drawMarkers(); selectPlace(rank, true); } }, 90);
+  requestAnimationFrame(()=>{
+    if(!map) return;
+    map.invalidateSize();
+    drawMarkers();
+    selectPlace(rank, true);
+  });
 }
 
-/* ── tabs ──────────────────────────────── */
+/* ── 탭 / 헤더 높이 ────────────────────────── */
+function syncHeaderOffset(){
+  document.documentElement.style.setProperty("--hdr", $("topbar").offsetHeight + "px");
+}
+
 function setTab(t){
   state.tab = t;
-  document.querySelectorAll(".tab").forEach(b=> b.classList.toggle("on", b.dataset.tab === t));
+  document.body.classList.toggle("map-mode", t === "map");
+  const seg = $("seg");
+  seg.dataset.active = t;
+  document.querySelectorAll(".seg-btn").forEach(b=>{
+    const on = b.dataset.tab === t;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
   $("listView").hidden = (t !== "list");
   $("mapView").hidden = (t !== "map");
+  syncHeaderOffset();
   if(t === "map"){
     ensureMap();
-    setTimeout(()=>{
+    closeSheet();
+    requestAnimationFrame(()=>{
       if(!map) return;
       map.invalidateSize();
       drawMarkers();
-    }, 60);
-    $("sheet").classList.add("hide");
+    });
   }
 }
 
 function refresh(){
   syncChips();
   renderList();
-  if(state.tab === "map"){ drawMarkers(); $("sheet").classList.add("hide"); }
+  if(state.tab === "map"){
+    closeSheet();
+    drawMarkers();
+  }
 }
 
-/* ── events ────────────────────────────── */
+/* ── 이벤트 ────────────────────────────────── */
 let tId = null;
 $("q").addEventListener("input", (e)=>{
   const v = e.target.value;
@@ -499,20 +608,28 @@ $("qClear").addEventListener("click", ()=>{
   $("q").value = ""; state.q = ""; $("qClear").classList.remove("on"); refresh(); $("q").focus();
 });
 $("resetEmpty").addEventListener("click", ()=>{
-  state.area="전체"; state.cat="전체"; state.q=""; $("q").value=""; $("qClear").classList.remove("on"); refresh();
+  state.area = "전체"; state.cat = "전체"; state.q = "";
+  $("q").value = ""; $("qClear").classList.remove("on"); refresh();
 });
-$("sheetClose").addEventListener("click", ()=>{
-  $("sheet").classList.add("hide"); highlight(-1); currentSheet = null;
-});
-document.querySelectorAll(".tab").forEach(b=>{
+$("sheetClose").addEventListener("click", closeSheet);
+document.querySelectorAll(".seg-btn").forEach(b=>{
   b.addEventListener("click", ()=> setTab(b.dataset.tab));
 });
-window.addEventListener("resize", ()=>{ if(map) map.invalidateSize(); });
-window.addEventListener("orientationchange", ()=>{ setTimeout(()=>{ if(map) map.invalidateSize(); }, 250); });
+window.addEventListener("resize", ()=>{
+  syncHeaderOffset();
+  if(map) map.invalidateSize();
+});
+window.addEventListener("orientationchange", ()=>{
+  setTimeout(()=>{ syncHeaderOffset(); if(map) map.invalidateSize(); }, 250);
+});
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(syncHeaderOffset).catch(()=>{});
+}
 
-/* ── boot ──────────────────────────────── */
+/* ── 시작 ──────────────────────────────────── */
 buildChips();
 renderList();
+syncHeaderOffset();
 </script>
 </body>
 </html>
