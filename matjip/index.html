@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b00">
+<meta name="format-detection" content="telephone=no">
+<title>🍊 제주 최신 유행 맛집 TOP 50</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --orange:#ff6b00;
+    --orange-2:#ff9540;
+    --orange-soft:#fff3e9;
+    --ink:#1b1a18;
+    --muted:#7a736d;
+    --line:#efe7e0;
+    --bg:#faf7f3;
+    --card:#ffffff;
+    --gold:#e8a317;
+    --silver:#9aa4ae;
+    --bronze:#c0763f;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+    -webkit-text-size-adjust:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── header ───────────────────────────── */
+  header{
+    flex:0 0 auto;padding:14px 16px 10px;
+    background:linear-gradient(180deg,#fff6ee 0%,#faf7f3 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .title{
+    display:flex;align-items:center;gap:6px;
+    font-size:18px;font-weight:800;letter-spacing:-.4px;line-height:1.25;
+  }
+  .title .em{font-size:19px}
+  .sub{
+    margin:3px 0 10px;font-size:11.5px;color:var(--muted);letter-spacing:-.2px;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .sub .dot{width:3px;height:3px;border-radius:50%;background:#cfc6be;display:inline-block}
+  .search{position:relative}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.45}
+  #q{
+    width:100%;height:42px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;padding:0 38px 0 36px;font-size:16px;color:var(--ink);
+    outline:none;font-family:inherit;
+  }
+  #q::placeholder{color:#a8a09a}
+  #q:focus{border-color:var(--orange-2);box-shadow:0 0 0 3px rgba(255,107,0,.09)}
+  #qClear{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border:0;border-radius:50%;background:#f1ebe5;color:#8a827b;
+    font-size:12px;line-height:1;cursor:pointer;display:none;
+  }
+  #qClear.on{display:block}
+
+  /* ── tabs ─────────────────────────────── */
+  nav.tabs{
+    flex:0 0 auto;display:flex;gap:6px;padding:8px 16px 0;background:var(--bg);
+  }
+  .tab{
+    flex:1;height:38px;border:0;border-radius:11px;background:#f1ebe5;color:#7a736d;
+    font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.3px;cursor:pointer;
+    transition:.18s;
+  }
+  .tab.on{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,0,.28)}
+
+  /* ── filters ──────────────────────────── */
+  .filters{flex:0 0 auto;background:var(--bg);padding:8px 0 8px;border-bottom:1px solid var(--line)}
+  .chiprow{display:flex;gap:6px;overflow-x:auto;padding:2px 16px;scrollbar-width:none}
+  .chiprow::-webkit-scrollbar{display:none}
+  .chiprow + .chiprow{margin-top:6px}
+  .chip{
+    flex:0 0 auto;height:31px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:#5f5952;font-family:inherit;font-size:12.5px;font-weight:600;
+    letter-spacing:-.3px;cursor:pointer;white-space:nowrap;transition:.15s;
+  }
+  .chip.on{background:#201c18;border-color:#201c18;color:#fff}
+  .chip.cat.on{background:var(--orange-soft);border-color:#ffcda3;color:#c24f00}
+
+  /* ── main ─────────────────────────────── */
+  main{flex:1 1 auto;position:relative;min-height:0}
+  #listView{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px calc(24px + var(--safe-b))}
+  #mapView{position:absolute;inset:0}
+  #map{position:absolute;inset:0;background:#e8f0e8}
+  .leaflet-container{font-family:inherit}
+
+  .countbar{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:2px 2px 8px;font-size:12px;color:var(--muted);
+  }
+  .countbar b{color:var(--orange);font-size:13px}
+
+  /* ── card ─────────────────────────────── */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:13px 14px 12px;margin-bottom:9px;position:relative;
+    box-shadow:0 1px 2px rgba(28,24,20,.03);
+  }
+  .card.top{border-color:#ffd9b8;background:linear-gradient(180deg,#fffaf5 0%,#fff 55%)}
+  .chead{display:flex;gap:9px;align-items:flex-start}
+  .rank{
+    flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border-radius:9px;
+    background:var(--orange-soft);color:#c24f00;font-weight:800;font-size:14px;
+    display:flex;align-items:center;justify-content:center;letter-spacing:-.5px;
+  }
+  .rank.r1{background:linear-gradient(140deg,#ffd76e,#e8a317);color:#5c3a00;box-shadow:0 2px 6px rgba(232,163,23,.3)}
+  .rank.r2{background:linear-gradient(140deg,#e6ebf0,#9aa4ae);color:#2f3941;box-shadow:0 2px 6px rgba(154,164,174,.3)}
+  .rank.r3{background:linear-gradient(140deg,#e8bd9c,#c0763f);color:#4a250d;box-shadow:0 2px 6px rgba(192,118,63,.28)}
+  .who{flex:1 1 auto;min-width:0}
+  .nm{font-size:15.5px;font-weight:800;letter-spacing:-.45px;line-height:1.25;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .medal{font-size:12px}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .tag{
+    font-size:10.5px;font-weight:700;letter-spacing:-.2px;padding:2px 6px;border-radius:5px;
+    background:#f5f1ec;color:#6f675f;
+  }
+  .tag.area{background:#eef4ff;color:#2f5aa8}
+  .tag.src{background:#fff2e4;color:#b85400}
+  .sig{
+    margin:8px 0 0;font-size:13px;font-weight:700;color:#2b2622;letter-spacing:-.3px;
+  }
+  .sig .lbl{color:var(--orange);font-size:10.5px;font-weight:800;margin-right:4px;letter-spacing:0}
+  .reason{margin:3px 0 0;font-size:12.5px;color:#6f675f;line-height:1.5;letter-spacing:-.2px}
+  .addr{
+    margin:7px 0 0;font-size:11.8px;color:#9a928b;letter-spacing:-.2px;
+    display:flex;gap:4px;align-items:flex-start;line-height:1.35;
+  }
+  .acts{display:flex;gap:6px;margin-top:10px}
+  .btn{
+    flex:1;height:35px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.4px;color:#5f5952;
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+    text-decoration:none;white-space:nowrap;overflow:hidden;padding:0 4px;
+  }
+  .btn.primary{flex:1.45;background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 3px 9px rgba(255,107,0,.22)}
+  .btn:active{transform:scale(.98)}
+
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;line-height:1.6}
+  .empty button{margin-top:12px;border:0;background:var(--orange);color:#fff;font-family:inherit;
+    font-size:13px;font-weight:700;padding:9px 16px;border-radius:10px;cursor:pointer}
+
+  /* ── map markers ──────────────────────── */
+  .pin-wrap{background:none;border:0}
+  .pin{
+    width:32px;height:38px;position:relative;display:flex;align-items:flex-start;justify-content:center;
+  }
+  .pin span{
+    display:flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:10px 10px 10px 3px;
+    background:var(--orange);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.4px;
+    border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.22);
+    transform:rotate(-45deg);
+  }
+  .pin span i{transform:rotate(45deg);font-style:normal}
+  .pin.t1 span{background:linear-gradient(140deg,#ffd76e,#e8a317);color:#5c3a00}
+  .pin.t2 span{background:linear-gradient(140deg,#e6ebf0,#9aa4ae);color:#26313a}
+  .pin.t3 span{background:linear-gradient(140deg,#e8bd9c,#c0763f);color:#4a250d}
+  .pin.sel span{background:#1b1a18;color:#ffd0a3;border-color:#ffd0a3;transform:rotate(-45deg) scale(1.16)}
+
+  .mapbadge{
+    position:absolute;left:12px;top:12px;z-index:500;background:rgba(255,255,255,.95);
+    border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:11.5px;
+    font-weight:700;color:#4b453f;box-shadow:0 2px 8px rgba(0,0,0,.08)
+  }
+  .leaflet-top.leaflet-right .leaflet-control-zoom{margin-top:10px;margin-right:10px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+  .mapbadge b{color:var(--orange)}
+
+  /* ── bottom sheet ─────────────────────── */
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:900;
+    background:#fff;border-radius:18px 18px 0 0;padding:8px 16px calc(14px + var(--safe-b));
+    box-shadow:0 -8px 28px rgba(20,16,12,.18);
+    transform:translateY(0);transition:transform .25s ease;
+    max-height:62%;overflow-y:auto;
+  }
+  .sheet.hide{transform:translateY(115%)}
+  .sheet-grip{width:36px;height:4px;border-radius:99px;background:#e2dad3;margin:2px auto 10px}
+  .sheet-close{
+    position:absolute;right:10px;top:8px;width:28px;height:28px;border:0;border-radius:50%;
+    background:#f3eee8;color:#7a736d;font-size:13px;cursor:pointer;
+  }
+  .srow{display:flex;gap:9px;align-items:flex-start}
+  .snm{font-size:16px;font-weight:800;letter-spacing:-.45px;line-height:1.25;padding-right:28px}
+  .smeta{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
+  .ssig{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:-.3px}
+  .sreason{margin:4px 0 0;font-size:12.5px;color:#6f675f;line-height:1.5}
+  .saddr{margin:8px 0 0;font-size:11.5px;color:#9a928b;line-height:1.4}
+  .sacts{display:flex;gap:7px;margin-top:12px}
+  .sacts .btn{height:38px;font-size:12px}
+
+  .foot{margin:18px 2px 0;font-size:10.5px;color:#a79f98;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title"><span class="em">🍊</span><span>제주 최신 유행 맛집 TOP 50</span></div>
+  <div class="sub">
+    <span><b style="color:#c24f00">2026.11.28</b> 기준</span>
+    <span class="dot"></span>
+    <span>카카오맵 · 구글 지도로 위치 검증</span>
+  </div>
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a827b" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+    <input id="q" type="search" inputmode="search" placeholder="가게명 · 메뉴 · 지역 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="qClear" aria-label="검색어 지우기">✕</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-tab="list">📋 순위 리스트</button>
+  <button class="tab" data-tab="map">🗺️ 지도 보기</button>
+</nav>
+
+<div class="filters">
+  <div class="chiprow" id="areaChips"></div>
+  <div class="chiprow" id="catChips"></div>
+</div>
+
+<main>
+  <section id="listView">
+    <div class="countbar"><span id="countText"></span><span id="filterText"></span></div>
+    <div id="cards"></div>
+    <div class="empty" id="emptyList" hidden>
+      조건에 맞는 맛집이 없어요.<br>다른 권역이나 검색어로 찾아보세요.
+      <br><button type="button" id="resetEmpty">필터 초기화</button>
+    </div>
+    <p class="foot">
+      순위는 스레드·SNS 화제도, 방송·미식 매체 소개, 카카오맵·구글 지도 평점과 리뷰량을 종합한 편집 순위입니다.<br>
+      주소·좌표는 카카오맵·구글 지도에서 확인한 값이며, 영업시간·휴무·주차는 방문 전 지도 앱에서 다시 확인하세요.
+    </p>
+  </section>
+
+  <section id="mapView" hidden>
+    <div id="map"></div>
+    <div class="mapbadge" id="mapBadge"></div>
+    <div class="sheet hide" id="sheet">
+      <div class="sheet-grip"></div>
+      <button class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+      <div id="sheetBody"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PLACES = [{"rank": 1,"name": "고집돌우럭 제주공항점","area": "제주시","category": "해산물·회","address": "제주특별자치도 제주시 임항로 30","lat": 33.5162542,"lng": 126.5280585,"signature": "우럭조림 정식","reason": "공항에서 차로 10분, 구글 평점 4.7에 리뷰 5,800건이 붙은 우럭조림 대표집","sourceTag": "카카오맵 인기"},{"rank": 2,"name": "우진해장국","area": "제주시","category": "고기·한식","address": "제주특별자치도 제주시 서사로 11","lat": 33.5115169,"lng": 126.5200013,"signature": "고사리육개장 · 몸국","reason": "새벽 6시 오픈, 제주 해장국 1순위로 꼽히는 아침 성지","sourceTag": "방송·포털 인기"},{"rank": 3,"name": "플로이스트 베이커리 카페","area": "성산·구좌·조천","category": "카페·베이커리","address": "제주특별자치도 서귀포시 성산읍 고성리 46","lat": 33.4290124,"lng": 126.9339375,"signature": "피스타치오 무스케이크","reason": "성산일출봉을 정면으로 담은 글라스하우스 베이커리 카페","sourceTag": "SNS 핫플"},{"rank": 4,"name": "제주육로","area": "제주시","category": "고기·한식","address": "제주특별자치도 제주시 신대로14길 38","lat": 33.4879355,"lng": 126.4925503,"signature": "제주 흑돼지 구이","reason": "연동에서 새벽 1시까지, 구글 평점 5.0(리뷰 800+) 구이집","sourceTag": "SNS 핫플"},{"rank": 5,"name": "먹돌고기국수 제주본점","area": "제주시","category": "면·분식","address": "제주특별자치도 제주시 공항로1길 14","lat": 33.5035803,"lng": 126.4979551,"signature": "고기국수","reason": "공항 도착 후 첫 끼로 가장 많이 검색되는 고기국수, 네이버 3위","sourceTag": "포털 인기"},{"rank": 6,"name": "아베베베이커리 제주","area": "제주시","category": "카페·베이커리","address": "제주특별자치도 제주시 동문로6길 4","lat": 33.5126551,"lng": 126.5287906,"signature": "한라산 수크림 도넛","reason": "오픈런 필수 제주 빵집, 공항에 팝업스토어까지 낸 화제성","sourceTag": "SNS 핫플"},{"rank": 7,"name": "바다풍경 정육식당","area": "제주시","category": "고기·한식","address": "제주특별자치도 제주시 서해안로 654","lat": 33.5161742,"lng": 126.5068441,"signature": "흑돼지 · 한우 정육 구이","reason": "정육 코너에서 골라 굽는 전 좌석 오션뷰 식당, 구글 4.4(1,000+)","sourceTag": "카카오맵 인기"},{"rank": 8,"name": "연돈","area": "서귀포·중문","category": "양식·기타","address": "제주특별자치도 서귀포시 색달로 10","lat": 33.2588497,"lng": 126.4061078,"signature": "등심 돈까스","reason": "오픈런 대기로 유명한 중문 돈까스 성지","sourceTag": "SNS 핫플"},{"rank": 9,"name": "수두리보말칼국수","area": "서귀포·중문","category": "면·분식","address": "제주특별자치도 서귀포시 천제연로 192","lat": 33.2515677,"lng": 126.4249994,"signature": "보말칼국수","reason": "중문에서 가장 먼저 검색되는 보말칼국수, 통합 순위 1위로 꼽히는 집","sourceTag": "포털 인기"},{"rank": 10,"name": "안녕전복","area": "제주시","category": "해산물·회","address": "제주특별자치도 제주시 오일장중길 89-16","lat": 33.4989638,"lng": 126.4758844,"signature": "전복 돌솥밥 · 전복구이","reason": "도두 오션뷰에서 즐기는 전복 코스, 구글 4.6(리뷰 650+)","sourceTag": "카카오맵 인기"},{"rank": 11,"name": "해심가든","area": "서귀포·중문","category": "고기·한식","address": "제주특별자치도 서귀포시 천제연로 203-4","lat": 33.251921,"lng": 126.4265273,"signature": "흑돼지 구이 · 돔베","reason": "수요미식회에 소개된 중문 로컬 고기집, 구글 순위 최상위","sourceTag": "방송 소개"},{"rank": 12,"name": "제주오성","area": "서귀포·중문","category": "해산물·회","address": "제주특별자치도 서귀포시 중문관광로 27","lat": 33.2556752,"lng": 126.4146427,"signature": "순살갈치조림","reason": "46년 전통 중문 갈치 전문점, 네이버 플레이스 1위","sourceTag": "포털 인기"},{"rank": 13,"name": "수너베러","area": "제주시","category": "양식·기타","address": "제주특별자치도 제주시 천수동로2길 29","lat": 33.5085208,"lng": 126.54359,"signature": "엔초비 오일 파스타 · 빠에야","reason": "서울 '그란데' 출신 셰프의 지중해식 캐주얼 다이닝, 김호영 픽","sourceTag": "셀럽 픽"},{"rank": 14,"name": "제주당","area": "애월·한림","category": "카페·베이커리","address": "제주특별자치도 제주시 애월읍 월각로 927","lat": 33.3544721,"lng": 126.3558341,"signature": "감귤쌀식빵 · 감귤크림샌드","reason": "800평 농장 감성에 제주 작물을 넣은 빵으로 주말 완판","sourceTag": "SNS 핫플"},{"rank": 15,"name": "바다술상","area": "애월·한림","category": "해산물·회","address": "제주특별자치도 제주시 한림읍 한림해안로 582","lat": 33.4403355,"lng": 126.2765135,"signature": "해산물 한 상 · 해물찜","reason": "김숙이 한림에서 라미란·윤유선과 찾은 해산물 상차림","sourceTag": "스레드 화제"},{"rank": 16,"name": "저지면옥","area": "애월·한림","category": "면·분식","address": "제주특별자치도 제주시 한경면 녹차분재로 571","lat": 33.3207591,"lng": 126.2644001,"signature": "들기름 간장 골동면","reason": "루시드폴 픽, 들깨를 직접 짜 쓰는 제주 메밀 전문점","sourceTag": "셀럽 픽"},{"rank": 17,"name": "고도칸 애월흑돼지","area": "애월·한림","category": "고기·한식","address": "제주특별자치도 제주시 애월읍 애월해안로 384-7","lat": 33.4722711,"lng": 126.3495752,"signature": "숙성 흑돼지 2회 초벌","reason": "식신 '애월 흑돼지 TOP5' 선정, 직원이 끝까지 구워주는 집","sourceTag": "미식 매체 소개"},{"rank": 18,"name": "이끼숲소길","area": "애월·한림","category": "카페·베이커리","address": "제주특별자치도 제주시 애월읍 장소로 621","lat": 33.3994813,"lng": 126.3894411,"signature": "이끼숲소길 에이드","reason": "2만 평 이끼정원을 걷고 마시는 '숲멍' 카페","sourceTag": "SNS 핫플"},{"rank": 19,"name": "무릉소운 더테이블","area": "서귀포·중문","category": "양식·기타","address": "제주특별자치도 서귀포시 대정읍 무릉전지로35번길 26-20","lat": 33.2704737,"lng": 126.1970441,"signature": "홍게살 먹물 리조또 · 뇨끼","reason": "김나영이 제주살이 중 세 번 찾은 무릉 바다뷰 이탈리안","sourceTag": "셀럽 픽"},{"rank": 20,"name": "올래국수","area": "제주시","category": "면·분식","address": "제주특별자치도 제주시 귀아랑길 24","lat": 33.4915081,"lng": 126.4973136,"signature": "고기국수","reason": "수요미식회 소개 이후 단일 메뉴로 줄 서는 제주시 대표 국수집","sourceTag": "방송 소개"},{"rank": 21,"name": "작산애월흑돼지","area": "애월·한림","category": "고기·한식","address": "제주특별자치도 제주시 애월읍 가문동길 4","lat": 33.4839417,"lng": 126.3949917,"signature": "애월 흑돼지 삼겹살","reason": "제주 도민 스레드 맛집 리스트에 매번 오르는 애월 고기집","sourceTag": "스레드 화제"},{"rank": 22,"name": "동문올레수산","area": "제주시","category": "해산물·회","address": "제주특별자치도 제주시 관덕로14길 10","lat": 33.5122457,"lng": 126.5261817,"signature": "한치물회 · 해산물","reason": "동문시장 안에서 줄 서는 물회집, 시장 먹거리 코스 필수","sourceTag": "포털 인기"},{"rank": 23,"name": "해일리 카페","area": "성산·구좌·조천","category": "카페·베이커리","address": "제주특별자치도 서귀포시 성산읍 한도로 269-37","lat": 33.4688481,"lng": 126.935394,"signature": "성산일출봉 뷰 베이커리","reason": "일출봉과 우도를 한 화면에 담는 성산 오션뷰 카페","sourceTag": "SNS 핫플"},{"rank": 24,"name": "어느멋진날","area": "성산·구좌·조천","category": "양식·기타","address": "제주특별자치도 서귀포시 남원읍 위미해안로 97","lat": 33.268755,"lng": 126.6546065,"signature": "다금바리 회 · 구이","reason": "노희영이 꼽은 다금바리 코스, 회·구이·곰탕까지 한 번에","sourceTag": "방송 소개"},{"rank": 25,"name": "섬누들","area": "제주시","category": "면·분식","address": "제주특별자치도 제주시 명주길 26-12","lat": 33.4950745,"lng": 126.494592,"signature": "돌문어 들기름국수","reason": "김호영이 '제주 오면 또 오는 집'으로 꼽은 연동 국수집","sourceTag": "셀럽 픽"},{"rank": 26,"name": "충세흑돼지 정육식당","area": "성산·구좌·조천","category": "고기·한식","address": "제주특별자치도 제주시 조천읍 신북로 188","lat": 33.5346689,"lng": 126.6331729,"signature": "흑돼지 점심뷔페","reason": "1만 원대에 흑돼지와 반찬 10종 무한리필, 조천 가성비 화제","sourceTag": "SNS 화제"},{"rank": 27,"name": "곰막식당","area": "성산·구좌·조천","category": "해산물·회","address": "제주특별자치도 제주시 구좌읍 구좌해안로 64","lat": 33.5568687,"lng": 126.7205096,"signature": "해산물 정식 · 회","reason": "구좌 해안도로에서 도민과 여행자가 함께 찾는 로컬 횟집","sourceTag": "현지인 로컬"},{"rank": 28,"name": "제주한면가 애월점","area": "애월·한림","category": "면·분식","address": "제주특별자치도 제주시 애월읍 애월북서길 60","lat": 33.4649213,"lng": 126.3108613,"signature": "고기국수 · 보말비빔국수","reason": "블루리본 서베이 5년 연속 선정 고기국수, 애월 넓은 매장","sourceTag": "블루리본"},{"rank": 29,"name": "소색채본","area": "서귀포·중문","category": "카페·베이커리","address": "제주특별자치도 서귀포시 안덕면 사계남로216번길 24-61","lat": 33.2350982,"lng": 126.3135843,"signature": "소색채본에이드 · 빵스크림","reason": "산방산·용머리해안을 배경으로 포토존 줄이 서는 베이커리","sourceTag": "SNS 핫플"},{"rank": 30,"name": "정가네연탄구이","area": "성산·구좌·조천","category": "고기·한식","address": "제주특별자치도 서귀포시 성산읍 서성일로 1047","lat": 33.4441468,"lng": 126.8905489,"signature": "연탄 돼지구이","reason": "성산 도민들이 '아는 사람만 간다'고 추천하는 연탄 고기집","sourceTag": "스레드 화제"},{"rank": 31,"name": "엄마손횟집","area": "제주시","category": "해산물·회","address": "제주특별자치도 제주시 연동3길 35","lat": 33.4866947,"lng": 126.4881094,"signature": "마스카야 방식 회","reason": "하루 6팀만 받는 예약제 횟집, 제주 원주민도 예약이 어렵다는 곳","sourceTag": "방송 소개"},{"rank": 32,"name": "흐름","area": "제주시","category": "양식·기타","address": "제주특별자치도 제주시 도남로7길 32-1","lat": 33.4974442,"lng": 126.5269278,"signature": "제주 고사리 크림 라자냐","reason": "시청 뒤 데이트 파스타로 예약이 필수인 이탈리안","sourceTag": "블로그·SNS 인기"},{"rank": 33,"name": "카페글렌코","area": "성산·구좌·조천","category": "카페·베이커리","address": "제주특별자치도 제주시 구좌읍 비자림로 1202","lat": 33.4336713,"lng": 126.7332415,"signature": "핑크뮬리 정원 · 베이커리","reason": "송당 정원 카페, 계절마다 다른 꽃밭으로 사진 명소","sourceTag": "SNS 핫플"},{"rank": 34,"name": "제주한라국수","area": "서귀포·중문","category": "면·분식","address": "제주특별자치도 서귀포시 대포복개로 138","lat": 33.2502467,"lng": 126.4355886,"signature": "고기국수","reason": "중문 네이버 2위, 돔베 수육을 곁들이는 국수집","sourceTag": "포털 인기"},{"rank": 35,"name": "은희네해장국 중문점","area": "서귀포·중문","category": "고기·한식","address": "제주특별자치도 서귀포시 중문동 1920-1","lat": 33.2509552,"lng": 126.4315922,"signature": "해장국 · 내장탕","reason": "중문 아침 해장 수요를 독점하는 도민 단골 국밥집","sourceTag": "현지인 로컬"},{"rank": 36,"name": "색달식당","area": "서귀포·중문","category": "해산물·회","address": "제주특별자치도 서귀포시 예래로 255-18","lat": 33.2418118,"lng": 126.3862433,"signature": "순살갈치조림 세트","reason": "갈치조림·통갈치구이·전복구이를 한 세트로 내는 가족상","sourceTag": "미식 매체 소개"},{"rank": 37,"name": "심바카레","area": "애월·한림","category": "양식·기타","address": "제주특별자치도 제주시 애월읍 애월로 87-16","lat": 33.4633852,"lng": 126.3168462,"signature": "카레 · 돈까스","reason": "김나영 가족이 '전 세계에서 가장 맛있는 곳'이라 한 애월 카레·돈까스집","sourceTag": "셀럽 픽"},{"rank": 38,"name": "델문도 김녕점","area": "성산·구좌·조천","category": "카페·베이커리","address": "제주특별자치도 제주시 구좌읍 해맞이해안로 140","lat": 33.5634112,"lng": 126.768403,"signature": "김녕 바다 테라스 베이커리","reason": "김녕해수욕장 바로 위 테라스에서 즐기는 베이커리","sourceTag": "SNS 핫플"},{"rank": 39,"name": "공천포식당","area": "성산·구좌·조천","category": "해산물·회","address": "제주특별자치도 서귀포시 남원읍 공천포로 89","lat": 33.2663894,"lng": 126.6425853,"signature": "물회","reason": "공천포 바다 앞에서 먹는 물회, 서귀포 도민 추천 리스트 단골","sourceTag": "스레드 화제"},{"rank": 40,"name": "제주순메밀막국수","area": "서귀포·중문","category": "면·분식","address": "제주특별자치도 서귀포시 안덕면 녹차분재로 60","lat": 33.2912794,"lng": 126.3019163,"signature": "들기름 막국수","reason": "안덕 메밀 막국수로 여행자 재방문 후기가 이어지는 곳","sourceTag": "스레드 화제"},{"rank": 41,"name": "토평골","area": "서귀포·중문","category": "고기·한식","address": "제주특별자치도 서귀포시 중산간동로 7715","lat": 33.2680632,"lng": 126.5917706,"signature": "흑돼지 한 상","reason": "김숙이 서귀포에서 찾은 흑돼지 집으로 소개된 곳","sourceTag": "스레드 화제"},{"rank": 42,"name": "스시호시카이","area": "제주시","category": "양식·기타","address": "제주특별자치도 제주시 오남로 90","lat": 33.4877968,"lng": 126.5176085,"signature": "제주 오마카세","reason": "제주 최초 오마카세로 소개된 스시 카운터","sourceTag": "미식 매체 소개"},{"rank": 43,"name": "명랑스낵","area": "애월·한림","category": "면·분식","address": "제주특별자치도 제주시 한림읍 한림로 585","lat": 33.4091714,"lng": 126.2588172,"signature": "즉석 떡볶이 · 튀김","reason": "포털 분식 순위 상위권, 협재·한림 동선에서 들르는 즉석 떡볶이","sourceTag": "포털 인기"},{"rank": 44,"name": "유지커피웍스","area": "제주시","category": "카페·베이커리","address": "제주특별자치도 제주시 오남로 297","lat": 33.4698652,"lng": 126.5147123,"signature": "아몬드 브리오슈 · 아몬드 라떼","reason": "1,000평 잔디광장과 파빌리온으로 뜬 대형 베이커리 카페","sourceTag": "SNS 핫플"},{"rank": 45,"name": "제주고로","area": "서귀포·중문","category": "양식·기타","address": "제주특별자치도 서귀포시 대정읍 서삼중로 94","lat": 33.2711486,"lng": 126.2024474,"signature": "고로덮밥 · 바질토마토","reason": "김나영이 '숙소 근처 구내식당'처럼 다닌 대정 덮밥집","sourceTag": "셀럽 픽"},{"rank": 46,"name": "대포횟집","area": "서귀포·중문","category": "해산물·회","address": "제주특별자치도 서귀포시 대포로 169","lat": 33.2391894,"lng": 126.4390394,"signature": "자연산 활어회","reason": "1984년부터 대포항 한자리를 지킨 전통 횟집","sourceTag": "현지인 로컬"},{"rank": 47,"name": "센트로","area": "서귀포·중문","category": "양식·기타","address": "제주특별자치도 서귀포시 태평로 449","lat": 33.2466608,"lng": 126.567571,"signature": "파스타 · 뇨끼 · 라자냐","reason": "서귀포 도민이 아는 로컬 양식, 3~5시 예약 필수","sourceTag": "블로그·SNS 인기"},{"rank": 48,"name": "둘레길 서귀포중문본점","area": "서귀포·중문","category": "양식·기타","address": "제주특별자치도 서귀포시 천제연로 209-1","lat": 33.2517232,"lng": 126.4271241,"signature": "바질 파스타 · 흑돼지 오믈렛","reason": "중문 둘레길 2층 창가 브런치, 파스타·오믈렛 전문","sourceTag": "블로그·SNS 인기"},{"rank": 49,"name": "국수앤","area": "성산·구좌·조천","category": "면·분식","address": "제주특별자치도 서귀포시 표선면 표선당포로 19-3","lat": 33.3262646,"lng": 126.8442343,"signature": "고기국수 · 보말국수","reason": "표선 도민 추천 국수집, 표선 여행 동선의 한 끼","sourceTag": "스레드 화제"},{"rank": 50,"name": "맘피","area": "애월·한림","category": "카페·베이커리","address": "제주특별자치도 제주시 애월읍 장전로 117","lat": 33.4507085,"lng": 126.3902515,"signature": "갓 구운 빵 · 그로서리","reason": "2026년 애월 신상 베이커리, 갓 구운 빵 냄새로 소문난 곳","sourceTag": "신상 핫플"}];
+const AREAS = ["전체","제주시","애월·한림","서귀포·중문","성산·구좌·조천"];
+const CATS  = ["전체","고기·한식","해산물·회","면·분식","카페·베이커리","양식·기타"];
+
+const state = { tab:"list", area:"전체", cat:"전체", q:"" };
+
+const $ = (id) => document.getElementById(id);
+const norm = (s) => (s||"").toLowerCase().replace(/\s+/g,"");
+
+function matches(p){
+  if(state.area !== "전체" && p.area !== state.area) return false;
+  if(state.cat  !== "전체" && p.category !== state.cat) return false;
+  const k = norm(state.q);
+  if(!k) return true;
+  const hay = norm([p.name, p.signature, p.area, p.category, p.address, p.reason, p.sourceTag].join(" "));
+  return hay.indexOf(k) >= 0;
+}
+function filtered(){ return PLACES.filter(matches); }
+
+/* ── chips ─────────────────────────────── */
+function buildChips(){
+  const ar = $("areaChips"), cr = $("catChips");
+  ar.innerHTML = ""; cr.innerHTML = "";
+  AREAS.forEach(v=>{
+    const b = document.createElement("button");
+    b.type="button"; b.className="chip";
+    b.textContent = v;   // 전체 · 제주시 · 애월·한림 …
+    b.onclick = ()=>{ state.area=v; refresh(); };
+    ar.appendChild(b);
+  });
+  CATS.forEach(v=>{
+    const b = document.createElement("button");
+    b.type="button"; b.className="chip cat";
+    b.textContent = v;   // 전체 · 고기·한식 …
+    b.onclick = ()=>{ state.cat=v; refresh(); };
+    cr.appendChild(b);
+  });
+  syncChips();
+}
+
+// 칩은 한 번만 만들고 활성 상태만 토글 (검색 중 스크롤 위치 유지)
+function syncChips(){
+  Array.prototype.forEach.call($("areaChips").children, (b,i)=>{
+    b.classList.toggle("on", AREAS[i] === state.area);
+  });
+  Array.prototype.forEach.call($("catChips").children, (b,i)=>{
+    b.classList.toggle("on", CATS[i] === state.cat);
+  });
+}
+
+/* ── list ──────────────────────────────── */
+const esc = (s)=> String(s).replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const kakaoUrl = (name)=> "https://map.kakao.com/link/search/" + encodeURIComponent(name + " 제주");
+const naverUrl = (name)=> "https://map.naver.com/p/search/" + encodeURIComponent(name + " 제주");
+
+function cardHTML(p){
+  const top = p.rank <= 3 ? " top" : "";
+  const medal = p.rank===1 ? "🥇" : p.rank===2 ? "🥈" : p.rank===3 ? "🥉" : "";
+  return `
+  <article class="card${top}" data-id="${p.rank}">
+    <div class="chead">
+      <div class="rank r${p.rank<=3?p.rank:""}">${p.rank}</div>
+      <div class="who">
+        <div class="nm">${esc(p.name)}${medal?`<span class="medal">${medal}</span>`:""}</div>
+        <div class="tags">
+          <span class="tag area">${esc(p.area)}</span>
+          <span class="tag">${esc(p.category)}</span>
+          <span class="tag src">${esc(p.sourceTag)}</span>
+        </div>
+      </div>
+    </div>
+    <p class="sig"><span class="lbl">대표</span>${esc(p.signature)}</p>
+    <p class="reason">${esc(p.reason)}</p>
+    <p class="addr">📍 ${esc(p.address)}</p>
+    <div class="acts">
+      <button type="button" class="btn primary" data-map="${p.rank}">📍 지도에서 보기</button>
+      <a class="btn" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">🗺️ 카카오맵</a>
+      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버지도</a>
+    </div>
+  </article>`;
+}
+
+function renderList(){
+  const rows = filtered();
+  $("cards").innerHTML = rows.map(cardHTML).join("");
+  $("countText").innerHTML = `총 <b>${rows.length}</b>곳 / 50곳`;
+  const parts = [];
+  if(state.area!=="전체") parts.push(state.area);
+  if(state.cat!=="전체") parts.push(state.cat);
+  if(state.q.trim()) parts.push(`'${state.q.trim()}'`);
+  $("filterText").textContent = parts.length ? parts.join(" · ") : "";
+  $("emptyList").hidden = rows.length > 0;
+
+  $("cards").querySelectorAll("[data-map]").forEach(el=>{
+    el.addEventListener("click", ()=> showOnMap(Number(el.dataset.map)));
+  });
+}
+
+/* ── map ───────────────────────────────── */
+let map = null;
+const markers = {};
+
+function pinIcon(p){
+  const t = p.rank<=3 ? ` t${p.rank}` : "";
+  return L.divIcon({
+    className:"pin-wrap",
+    html:`<div class="pin${t}" data-pin="${p.rank}"><span><i>${p.rank}</i></span></div>`,
+    iconSize:[32,38], iconAnchor:[16,36]
+  });
+}
+
+function ensureMap(){
+  if(map) return;
+  map = L.map("map", { zoomControl:false, attributionControl:false, preferCanvas:false })
+           .setView([33.38, 126.55], 10);
+  L.control.zoom({ position:"topright" }).addTo(map);
+  L.control.attribution({ position:"bottomleft", prefix:false }).addTo(map);
+  const googleTiles = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}", {
+    subdomains: ["0", "1", "2", "3"],
+    maxZoom: 20,
+    attribution: '&copy; Google'
+  }).addTo(map);
+  let fallbackAdded = false;
+  googleTiles.on("tileerror", ()=>{
+    if(fallbackAdded) return;
+    fallbackAdded = true;
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: '&copy; Esri'
+    }).addTo(map);
+  });
+  map.on("click", ()=>{ $("sheet").classList.add("hide"); highlight(-1); });
+}
+
+function drawMarkers(){
+  if(!map) return;
+  Object.keys(markers).forEach(k=>{ map.removeLayer(markers[k]); delete markers[k]; });
+  const rows = filtered();
+  rows.forEach(p=>{
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name, riseOnHover:true }).addTo(map);
+    m.on("click", ()=> selectPlace(p.rank, true));
+    markers[p.rank] = m;
+  });
+  $("mapBadge").innerHTML = `지도에 <b>${rows.length}</b>곳 표시 중`;
+  if(rows.length === 1){
+    map.setView([rows[0].lat, rows[0].lng], 15);
+  } else if(rows.length > 1){
+    const b = L.latLngBounds(rows.map(p=>[p.lat,p.lng]));
+    map.fitBounds(b, { padding:[36,36], maxZoom:14 });
+  }
+}
+
+function highlight(rank){
+  Object.keys(markers).forEach(k=>{
+    const el = markers[k].getElement();
+    if(!el) return;
+    const pin = el.querySelector(".pin");
+    if(pin) pin.classList.toggle("sel", Number(k) === rank);
+  });
+}
+
+let currentSheet = null;
+function selectPlace(rank, fly){
+  const p = PLACES.find(x=>x.rank === rank);
+  if(!p) return;
+  if(fly && map) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration:.55 });
+  setTimeout(()=>highlight(rank), fly ? 260 : 0);
+  currentSheet = rank;
+  $("sheetBody").innerHTML = `
+    <div class="srow">
+      <div class="rank r${p.rank<=3?p.rank:""}">${p.rank}</div>
+      <div class="who">
+        <div class="snm">${esc(p.name)}</div>
+        <div class="smeta">
+          <span class="tag area">${esc(p.area)}</span>
+          <span class="tag">${esc(p.category)}</span>
+          <span class="tag src">${esc(p.sourceTag)}</span>
+        </div>
+      </div>
+    </div>
+    <p class="ssig"><span class="lbl">대표</span>${esc(p.signature)}</p>
+    <p class="sreason">${esc(p.reason)}</p>
+    <p class="saddr">📍 ${esc(p.address)}</p>
+    <div class="sacts">
+      <a class="btn primary" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">🗺️ 카카오맵</a>
+      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버지도</a>
+      <button type="button" class="btn" id="sheetList">📋 리스트</button>
+    </div>`;
+  const sl = $("sheetList");
+  if(sl) sl.addEventListener("click", ()=>{
+    setTab("list");
+    const card = document.querySelector('.card[data-id="'+p.rank+'"]');
+    if(card) card.scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+  $("sheet").classList.remove("hide");
+}
+
+function showOnMap(rank){
+  const p = PLACES.find(x=>x.rank === rank);
+  if(!p) return;
+  if(!filtered().some(x=>x.rank === rank)){
+    state.area = "전체"; state.cat = "전체"; state.q = ""; $("q").value = ""; $("qClear").classList.remove("on");
+    syncChips(); renderList();
+  }
+  setTab("map");
+  setTimeout(()=>{ if(map){ map.invalidateSize(); drawMarkers(); selectPlace(rank, true); } }, 90);
+}
+
+/* ── tabs ──────────────────────────────── */
+function setTab(t){
+  state.tab = t;
+  document.querySelectorAll(".tab").forEach(b=> b.classList.toggle("on", b.dataset.tab === t));
+  $("listView").hidden = (t !== "list");
+  $("mapView").hidden = (t !== "map");
+  if(t === "map"){
+    ensureMap();
+    setTimeout(()=>{
+      if(!map) return;
+      map.invalidateSize();
+      drawMarkers();
+    }, 60);
+    $("sheet").classList.add("hide");
+  }
+}
+
+function refresh(){
+  syncChips();
+  renderList();
+  if(state.tab === "map"){ drawMarkers(); $("sheet").classList.add("hide"); }
+}
+
+/* ── events ────────────────────────────── */
+let tId = null;
+$("q").addEventListener("input", (e)=>{
+  const v = e.target.value;
+  $("qClear").classList.toggle("on", v.length > 0);
+  clearTimeout(tId);
+  tId = setTimeout(()=>{ state.q = v; refresh(); }, 130);
+});
+$("q").addEventListener("search", (e)=>{ state.q = e.target.value; refresh(); });
+$("qClear").addEventListener("click", ()=>{
+  $("q").value = ""; state.q = ""; $("qClear").classList.remove("on"); refresh(); $("q").focus();
+});
+$("resetEmpty").addEventListener("click", ()=>{
+  state.area="전체"; state.cat="전체"; state.q=""; $("q").value=""; $("qClear").classList.remove("on"); refresh();
+});
+$("sheetClose").addEventListener("click", ()=>{
+  $("sheet").classList.add("hide"); highlight(-1); currentSheet = null;
+});
+document.querySelectorAll(".tab").forEach(b=>{
+  b.addEventListener("click", ()=> setTab(b.dataset.tab));
+});
+window.addEventListener("resize", ()=>{ if(map) map.invalidateSize(); });
+window.addEventListener("orientationchange", ()=>{ setTimeout(()=>{ if(map) map.invalidateSize(); }, 250); });
+
+/* ── boot ──────────────────────────────── */
+buildChips();
+renderList();
+</script>
+</body>
+</html>
