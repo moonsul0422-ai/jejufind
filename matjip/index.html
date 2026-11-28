@@ -231,7 +231,7 @@
 
   /* ── 바텀시트 ───────────────────────────────── */
   .sheet{
-    position:absolute;left:0;right:0;bottom:0;z-index:900;
+    position:absolute;left:0;right:0;bottom:0;z-index:1300;
     background:#fff;border-radius:24px 24px 0 0;
     padding:6px 18px calc(16px + var(--safe-b));
     box-shadow:0 -10px 40px rgba(17,19,21,.14);
@@ -296,7 +296,7 @@
 
 <main>
   <section id="listView">
-    <div class="listmeta"><span>총 <b id="countNum">50</b>곳</span><span id="filterText">2026.11.28 기준</span></div>
+    <div class="listmeta"><span>총 <b id="countNum">50</b>곳</span><span id="filterText">편집 순위</span></div>
     <div id="cards"></div>
     <div class="empty" id="emptyList" hidden>
       조건에 맞는 맛집이 없어요.<br>다른 권역이나 검색어로 찾아보세요.
@@ -339,7 +339,8 @@ const naverUrl = (name)=> "https://map.naver.com/p/search/" + encodeURIComponent
 const ICON = {
   pin:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
   map:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>',
-  list:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>'
+  list:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
+  out:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>'
 };
 
 function matches(p){
@@ -405,8 +406,8 @@ function cardHTML(p){
     <p class="addr">${ICON.pin}${esc(p.address)}</p>
     <div class="acts">
       <button type="button" class="btn primary" data-map="${p.rank}">${ICON.map}지도 보기</button>
-      <a class="btn" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">카카오맵</a>
-      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버</a>
+      <a class="btn" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">카카오맵${ICON.out}</a>
+      <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버${ICON.out}</a>
     </div>
   </article>`;
 }
@@ -419,7 +420,7 @@ function renderList(){
   if(state.area !== "전체") parts.push(state.area);
   if(state.cat  !== "전체") parts.push(state.cat);
   if(state.q.trim()) parts.push("'" + state.q.trim() + "'");
-  $("filterText").textContent = parts.length ? parts.join(" · ") : "2026.11.28 기준";
+  $("filterText").textContent = parts.length ? parts.join(" · ") : "편집 순위";
   $("emptyList").hidden = rows.length > 0;
 
   $("cards").querySelectorAll("[data-map]").forEach(el=>{
@@ -518,7 +519,7 @@ function selectPlace(rank, fly){
     <p class="sreason">${esc(p.reason)}</p>
     <p class="saddr">${ICON.pin}${esc(p.address)}</p>
     <div class="sacts">
-      <a class="btn primary" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">카카오맵에서 열기</a>
+      <a class="btn primary" href="${kakaoUrl(p.name)}" target="_blank" rel="noopener noreferrer">카카오맵에서 열기${ICON.out}</a>
       <a class="btn" href="${naverUrl(p.name)}" target="_blank" rel="noopener noreferrer">네이버</a>
       <button type="button" class="btn" id="sheetList">${ICON.list}리스트</button>
     </div>`;
