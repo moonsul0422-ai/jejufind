@@ -1,5 +1,5 @@
 /* 포토정리 서비스워커 — 앱 셸 오프라인 캐시 (사진은 캐시·전송하지 않음) */
-const CACHE = 'photo-tidy-v1';
+const CACHE = 'photo-tidy-v2';
 const SHELL = [
   './',
   './index.html',

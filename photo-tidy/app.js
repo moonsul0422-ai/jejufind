@@ -143,7 +143,7 @@
       const modelUrl = new URL('models/mobilenet/model.json', document.baseURI).href;
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('모델 로딩 시간 초과')), 60000));
       const model = await Promise.race([
-        window.mobilenet.load({ modelUrl, inputRange: [0, 1] }),
+        window.mobilenet.load({ version: 2, alpha: 1.0, modelUrl, inputRange: [0, 1] }),
         timeout,
       ]);
       clearInterval(timer);
