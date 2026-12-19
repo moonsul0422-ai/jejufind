@@ -645,7 +645,7 @@
 
   function drawBlocks(ctx, w, h, rnd) {
     let g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#eef5ef'); g.addColorStop(1, '#dcebe1');
+    g.addColorStop(0, '#c9e8d2'); g.addColorStop(1, '#9fd2b4');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = 'rgba(90,110,95,.18)'; ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.86, w * 0.34, h * 0.06, 0, 0, 7); ctx.fill();
     const colors = ['#ff6a5e', '#ffc53d', '#4d8dff', '#33c08c', '#a26bff', '#ff9a3d'];

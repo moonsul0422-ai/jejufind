@@ -10,7 +10,7 @@
   'use strict';
 
   const TH = {
-    blurVar: 85,         // 라플라시안 분산이 이 값보다 작으면 흔들림
+    blurVar: 60,         // 라플라시안 분산이 이 값보다 작으면 흔들림
     darkLuma: 30,        // 평균 휘도(0~255)가 이 값보다 작으면 어두움
     nightLumaMax: 78,    // 야경·밤 휴리스틱 상한
     nightDarkRatio: 0.40,
@@ -270,7 +270,7 @@
     if (preds && preds.length) {
       for (const p of preds) {
         const cat = mapAiCategory(p.className);
-        if (cat) score[cat] = Math.max(score[cat], p.probability);
+        if (cat) score[cat] = Math.max(score[cat], Math.min(0.95, p.probability * 1.3));
       }
     }
 
@@ -279,7 +279,7 @@
     if (m.lumaMean >= TH.darkLuma && m.lumaMean < TH.nightLumaMax && m.darkRatio > TH.nightDarkRatio) h.night = 0.93;
     if (m.skinRatio > 0.11) h.people = Math.min(0.97, 0.76 + m.skinRatio * 1.2);
     if (m.warmRatio > 0.20 && m.satMean > 0.25) h.food = Math.min(0.86, 0.52 + m.warmRatio * 0.9);
-    if (m.blueRatio > 0.20) h.travel = Math.min(0.90, 0.52 + m.blueRatio * 0.8);
+    if (m.blueRatio > 0.30) h.travel = Math.max(h.travel || 0, Math.min(0.90, 0.55 + (m.blueRatio - 0.30) * 0.9));
     if (m.greenRatio > 0.20 && m.greenRatio >= m.blueRatio) {
       h.travel = Math.max(h.travel || 0, Math.min(0.88, 0.48 + m.greenRatio * 0.8));
     }
