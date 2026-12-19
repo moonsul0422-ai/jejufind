@@ -43,6 +43,7 @@ body {
 button { font-family: inherit; color: inherit; }
 img { display: block; }
 .hidden { display: none !important; }
+[hidden] { display: none !important; }
 
 /* ---------- 배경 블롭 ---------- */
 .bg-blobs {
@@ -252,7 +253,7 @@ body.dragging::after {
 .stage.done .stage-bar i { background: linear-gradient(90deg, #12b886, #55d6a8); }
 
 .inbox { display: flex; flex-wrap: wrap; gap: 8px; min-height: 0; }
-.inbox:empty::before { content: '사진을 불러오는 중…'; color: var(--ink-3); font-size: 12.5px; }
+.inbox:empty { display: none; }
 .inbox-item {
   position: relative; width: 74px; height: 74px; border-radius: 18px; overflow: hidden;
   flex: none; background: #e8e6e2; box-shadow: 0 6px 14px rgba(30, 35, 70, 0.12);
@@ -301,7 +302,7 @@ body.dragging::after {
 
 /* ---------- 폴더 그리드 ---------- */
 .folders-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 12px; margin-top: 14px;
 }
 .folder-card {

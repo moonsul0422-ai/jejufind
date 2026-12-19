@@ -25,3 +25,9 @@
 
 ## 개인정보
 모든 처리는 브라우저 안에서 이루어지며, 네트워크 요청은 정적 파일(GitHub Pages·jsDelivr CDN) GET뿐입니다. 사진 데이터를 담은 요청은 없습니다.
+
+## 샘플 사진 출처
+- 캔버스로 즉석 생성한 샘플 13장 외에, 실사 반려동물 샘플 2장을 CC0(퍼블릭 도메인)으로 포함합니다.
+  - `samples/dog-boxer.jpg` — Wikimedia Commons “Boxer dog in iran.jpg” (Mostafameraji, CC0)
+  - `samples/cat-tabby.jpg` — Wikimedia Commons “Cat portrait (Unsplash).jpg” (Anton Petrov, CC0)
+- 샘플 사진은 ‘샘플 사진으로 체험하기’를 눌렀을 때만 로컬 파일로 읽어요(외부 전송 없음).

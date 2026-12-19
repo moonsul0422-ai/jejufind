@@ -10,11 +10,13 @@
   'use strict';
 
   const TH = {
-    blurVar: 110,        // 라플라시안 분산이 이 값보다 작으면 흔들림
+    blurVar: 85,         // 라플라시안 분산이 이 값보다 작으면 흔들림
     darkLuma: 30,        // 평균 휘도(0~255)가 이 값보다 작으면 어두움
     nightLumaMax: 78,    // 야경·밤 휴리스틱 상한
     nightDarkRatio: 0.40,
-    dupHamming: 8,       // dHash 해밍 거리 <= 이 값이면 중복·유사
+    dupHamming: 6,       // dHash 해밍 거리 <= 이 값이면 중복·유사
+    dupMae: 15,          // 8x8 밝기 시그니처 평균절대차(MAE) <= 이 값이면 중복
+    dupMaeCentered: 9,   // 밝기 평균을 뺀 MAE (노출 차이 보정)
   };
 
   /* ---------- ImageNet(MobileNet v2) 라벨 → 카테고리 매핑 ---------- */
@@ -187,12 +189,12 @@
         if ((h <= 42 || h >= 345) && s > 0.35 && v > 0.35) warm++;
       }
 
-      // 피부톤(YCbCr) — 나무·빵 같은 갈색은 g/b 비율로 걸러낸다
+      // 피부톤(YCbCr + 색상각) — 모래·나무·빵 같은 갈색·살구색은 색상각과 비율로 걸러낸다
       if (l > 85 && r > g && g > b) {
         const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
         const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
         if (cr >= 135 && cr <= 175 && cb >= 80 && cb <= 130 && (r - b) > 18 &&
-            (r / g) < 1.42 && (g / b) < 1.62 && s < 0.5) {
+            (r / g) < 1.42 && (g / b) < 1.62 && s < 0.5 && h >= 4 && h <= 34) {
           skin++;
         }
       }
@@ -225,6 +227,19 @@
       }
     }
 
+    // 8x8 밝기 시그니처 (32x32 블록 평균) — 미세한 재저장·이동·노출 차이에 강한 중복 판별용
+    const sig = [];
+    for (let by = 0; by < 8; by++) {
+      for (let bx = 0; bx < 8; bx++) {
+        let s = 0;
+        for (let yy = 0; yy < 32; yy += 2) {
+          const row = (by * 32 + yy) * W + bx * 32;
+          for (let xx = 0; xx < 32; xx += 2) s += gray[row + xx];
+        }
+        sig.push(Math.round(s / 256));
+      }
+    }
+
     return {
       lumaMean: +(sumL / N).toFixed(2),
       darkRatio: +(dark / N).toFixed(4),
@@ -237,6 +252,7 @@
       satMean: +(sumS / N).toFixed(4),
       blurVar: +blurVar.toFixed(1),
       dhash: hash.toString(16).padStart(16, '0'),
+      sig: sig,
     };
   }
 
@@ -261,8 +277,8 @@
     const h = {};
     if (m.whiteRatio > 0.55 && m.brightRatio > 0.30 && m.satMean < 0.16 && m.skinRatio < 0.08) h.docs = 0.95;
     if (m.lumaMean >= TH.darkLuma && m.lumaMean < TH.nightLumaMax && m.darkRatio > TH.nightDarkRatio) h.night = 0.93;
-    if (m.skinRatio > 0.13) h.people = Math.min(0.96, 0.70 + m.skinRatio * 1.2);
-    if (m.warmRatio > 0.20 && m.satMean > 0.25) h.food = Math.min(0.90, 0.52 + m.warmRatio * 0.9);
+    if (m.skinRatio > 0.11) h.people = Math.min(0.97, 0.76 + m.skinRatio * 1.2);
+    if (m.warmRatio > 0.20 && m.satMean > 0.25) h.food = Math.min(0.86, 0.52 + m.warmRatio * 0.9);
     if (m.blueRatio > 0.20) h.travel = Math.min(0.90, 0.52 + m.blueRatio * 0.8);
     if (m.greenRatio > 0.20 && m.greenRatio >= m.blueRatio) {
       h.travel = Math.max(h.travel || 0, Math.min(0.88, 0.48 + m.greenRatio * 0.8));
@@ -283,19 +299,40 @@
     if (m.lumaMean < TH.darkLuma) out.dark = true;
     if (m.blurVar < TH.blurVar && m.lumaMean >= TH.darkLuma) out.blur = true;
 
-    let dupOf = null, minDist = 999;
+    let dupOf = null, minDist = 999, minMae = 999, minMaeC = 999, bestRank = 999;
     for (const prev of prevPhotos) {
       if (!prev || !prev.metrics) continue;
-      const d = hammingHex(prev.metrics.dhash, m.dhash);
-      if (d <= TH.dupHamming && d < minDist) { minDist = d; dupOf = prev.id; }
+      const pm = prev.metrics;
+      const d = hammingHex(pm.dhash, m.dhash);
+      let mae = 0, maeC = 0;
+      if (pm.sig && m.sig) {
+        let ma = 0, mb = 0;
+        for (let i = 0; i < 64; i++) { ma += pm.sig[i]; mb += m.sig[i]; }
+        ma /= 64; mb /= 64;
+        for (let i = 0; i < 64; i++) {
+          const da = pm.sig[i] - m.sig[i];
+          mae += Math.abs(da);
+          maeC += Math.abs(da - (ma - mb));
+        }
+        mae /= 64; maeC /= 64;
+      } else {
+        mae = 255; maeC = 255;
+      }
+      const isDup = d <= TH.dupHamming || mae <= TH.dupMae || maeC <= TH.dupMaeCentered;
+      if (!isDup) continue;
+      const rank = Math.min(d / TH.dupHamming, mae / TH.dupMae, maeC / TH.dupMaeCentered);
+      if (rank < bestRank) {
+        bestRank = rank; dupOf = prev.id;
+        minDist = d; minMae = +mae.toFixed(1); minMaeC = +maeC.toFixed(1);
+      }
     }
-    if (dupOf != null) { out.dup = true; out.dupDistance = minDist; }
+    if (dupOf != null) { out.dup = true; out.dupDistance = minDist; out.dupMae = minMae; out.dupMaeC = minMaeC; }
 
     const flags = [];
     if (out.blur) flags.push({ type: 'blur', label: '흔들림' });
     if (out.dup) flags.push({ type: 'dup', label: '중복·유사' });
     if (out.dark) flags.push({ type: 'dark', label: '어두움' });
-    return { flags, dupOf };
+    return { flags, dupOf, dupInfo: out.dup ? { distance: out.dupDistance, mae: out.dupMae, maeC: out.dupMaeC } : null };
   }
 
   /* ---------- EXIF DateTimeOriginal ---------- */

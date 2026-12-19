@@ -442,143 +442,6 @@
     addNoise(ctx, w, h, 7, rnd);
   }
 
-  function drawDog(ctx, w, h, rnd) {
-    let g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#7cc45f'); g.addColorStop(1, '#3f8d3a');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) {
-      const x = rnd() * w, y = rnd() * h;
-      ctx.strokeStyle = rnd() > 0.5 ? 'rgba(160,220,110,.35)' : 'rgba(35,95,40,.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 12, y - 14 - rnd() * 22); ctx.stroke();
-    }
-    for (let i = 0; i < 22; i++) {
-      const x = rnd() * w, y = rnd() * h;
-      ctx.fillStyle = rnd() > 0.5 ? '#fff3b0' : '#fff';
-      ctx.beginPath(); ctx.arc(x, y, 4 + rnd() * 4, 0, 7); ctx.fill();
-    }
-    const cx = w * 0.5, cy = h * 0.5;
-    ctx.fillStyle = 'rgba(20,50,20,.35)'; ctx.beginPath(); ctx.ellipse(cx, h * 0.9, w * 0.36, h * 0.08, 0, 0, 7); ctx.fill();
-
-    // 몸통
-    ctx.fillStyle = '#c98f4f';
-    ctx.beginPath(); ctx.ellipse(cx, h * 0.9, w * 0.26, h * 0.3, 0, 0, 7); ctx.fill();
-    // 귀
-    ctx.fillStyle = '#7d5028';
-    ctx.beginPath(); ctx.ellipse(cx - w * 0.24, cy + h * 0.03, w * 0.085, h * 0.19, 0.25, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx + w * 0.24, cy + h * 0.03, w * 0.085, h * 0.19, -0.25, 0, 7); ctx.fill();
-    // 머리
-    g = ctx.createRadialGradient(cx - w * 0.08, cy - h * 0.12, w * 0.05, cx, cy, w * 0.27);
-    g.addColorStop(0, '#e3b06c'); g.addColorStop(1, '#c08b4b');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.25, h * 0.3, 0, 0, 7); ctx.fill();
-    // 털결
-    for (let i = 0; i < 260; i++) {
-      const a = rnd() * 6.283, rr = 0.6 + rnd() * 0.36;
-      const x = cx + Math.cos(a) * w * 0.25 * rr, y = cy + Math.sin(a) * h * 0.3 * rr;
-      ctx.strokeStyle = rnd() > 0.5 ? 'rgba(255,225,180,.4)' : 'rgba(120,75,35,.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 8, y + 6 + rnd() * 8); ctx.stroke();
-    }
-    // 주둥이
-    ctx.fillStyle = '#f1d8b2';
-    ctx.beginPath(); ctx.ellipse(cx, cy + h * 0.12, w * 0.125, h * 0.1, 0, 0, 7); ctx.fill();
-    // 볼
-    ctx.fillStyle = 'rgba(200,120,70,.22)';
-    ctx.beginPath(); ctx.ellipse(cx - w * 0.15, cy + h * 0.08, w * 0.045, h * 0.035, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx + w * 0.15, cy + h * 0.08, w * 0.045, h * 0.035, 0, 0, 7); ctx.fill();
-    // 눈
-    function eye(ex, ey) {
-      ctx.fillStyle = '#241a14'; ctx.beginPath(); ctx.arc(ex, ey, w * 0.032, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - w * 0.01, ey - h * 0.012, w * 0.011, 0, 7); ctx.fill();
-    }
-    eye(cx - w * 0.095, cy - h * 0.055);
-    eye(cx + w * 0.095, cy - h * 0.055);
-    ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.ellipse(cx - w * 0.095, cy - h * 0.115, w * 0.03, h * 0.013, 0.2, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx + w * 0.095, cy - h * 0.115, w * 0.03, h * 0.013, -0.2, 0, 7); ctx.fill();
-    // 코
-    ctx.fillStyle = '#2a2220'; ctx.beginPath(); ctx.ellipse(cx, cy + h * 0.07, w * 0.045, h * 0.035, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(cx - w * 0.012, cy + h * 0.058, w * 0.014, h * 0.008, 0, 0, 7); ctx.fill();
-    // 입·혀
-    ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.105); ctx.lineTo(cx, cy + h * 0.155); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.155); ctx.quadraticCurveTo(cx - w * 0.05, cy + h * 0.18, cx - w * 0.075, cy + h * 0.135); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.155); ctx.quadraticCurveTo(cx + w * 0.05, cy + h * 0.18, cx + w * 0.075, cy + h * 0.135); ctx.stroke();
-    ctx.fillStyle = '#f2798a';
-    ctx.beginPath(); ctx.ellipse(cx, cy + h * 0.2, w * 0.035, h * 0.05, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(190,70,90,.6)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.165); ctx.lineTo(cx, cy + h * 0.23); ctx.stroke();
-    // 목걸이
-    ctx.fillStyle = '#d64141';
-    rrect(ctx, cx - w * 0.17, cy + h * 0.28, w * 0.34, h * 0.05, h * 0.025); ctx.fill();
-    ctx.fillStyle = '#ffd35c'; ctx.beginPath(); ctx.arc(cx, cy + h * 0.32, w * 0.025, 0, 7); ctx.fill();
-    addNoise(ctx, w, h, 7, rnd);
-  }
-
-  function drawCat(ctx, w, h, rnd) {
-    let g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#cdb7e8'); g.addColorStop(1, '#f5dcec');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 4;
-    for (let i = -8; i < 14; i++) {
-      ctx.beginPath(); ctx.moveTo(i * 100, 0); ctx.lineTo(i * 100 + h, h); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(i * 100, 0); ctx.lineTo(i * 100 - h, h); ctx.stroke();
-    }
-    for (let i = 0; i < 40; i++) {
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.2 + rnd() * 0.3) + ')';
-      ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, 5 + rnd() * 9, 0, 7); ctx.fill();
-    }
-    const cx = w * 0.5, cy = h * 0.52;
-    ctx.fillStyle = 'rgba(80,50,110,.25)'; ctx.beginPath(); ctx.ellipse(cx, h * 0.93, w * 0.28, h * 0.07, 0, 0, 7); ctx.fill();
-    // 귀
-    ctx.fillStyle = '#8e8f9b';
-    ctx.beginPath(); ctx.moveTo(cx - w * 0.22, cy - h * 0.12); ctx.lineTo(cx - w * 0.18, cy - h * 0.36); ctx.lineTo(cx - w * 0.02, cy - h * 0.22); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx + w * 0.22, cy - h * 0.12); ctx.lineTo(cx + w * 0.18, cy - h * 0.36); ctx.lineTo(cx + w * 0.02, cy - h * 0.22); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f4a7be';
-    ctx.beginPath(); ctx.moveTo(cx - w * 0.18, cy - h * 0.17); ctx.lineTo(cx - w * 0.168, cy - h * 0.31); ctx.lineTo(cx - w * 0.07, cy - h * 0.22); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx + w * 0.18, cy - h * 0.17); ctx.lineTo(cx + w * 0.168, cy - h * 0.31); ctx.lineTo(cx + w * 0.07, cy - h * 0.22); ctx.closePath(); ctx.fill();
-    // 머리
-    g = ctx.createRadialGradient(cx - w * 0.05, cy - h * 0.08, w * 0.05, cx, cy, w * 0.28);
-    g.addColorStop(0, '#a9aab6'); g.addColorStop(1, '#7f808c');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.25, h * 0.26, 0, 0, 7); ctx.fill();
-    // 줄무늬
-    ctx.strokeStyle = 'rgba(70,70,85,.55)'; ctx.lineWidth = w * 0.02; ctx.lineCap = 'round';
-    for (let i = -2; i <= 2; i++) {
-      ctx.beginPath(); ctx.moveTo(cx + i * w * 0.06, cy - h * 0.235); ctx.lineTo(cx + i * w * 0.055, cy - h * 0.14); ctx.stroke();
-    }
-    for (let i = 0; i < 260; i++) {
-      const a = rnd() * 6.283, rr = 0.5 + rnd() * 0.45;
-      const x = cx + Math.cos(a) * w * 0.25 * rr, y = cy + Math.sin(a) * h * 0.26 * rr;
-      ctx.strokeStyle = rnd() > 0.5 ? 'rgba(230,230,240,.3)' : 'rgba(60,60,75,.3)';
-      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 8, y + 5 + rnd() * 6); ctx.stroke();
-    }
-    // 눈
-    function eye(ex, ey) {
-      ctx.fillStyle = '#c4e55a'; ctx.beginPath(); ctx.ellipse(ex, ey, w * 0.062, h * 0.05, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#1a1a20'; ctx.beginPath(); ctx.ellipse(ex, ey, w * 0.016, h * 0.046, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - w * 0.02, ey - h * 0.018, w * 0.012, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#3a3a48'; ctx.lineWidth = w * 0.008;
-      ctx.beginPath(); ctx.ellipse(ex, ey, w * 0.065, h * 0.052, 0, 0, 7); ctx.stroke();
-    }
-    eye(cx - w * 0.105, cy - h * 0.02);
-    eye(cx + w * 0.105, cy - h * 0.02);
-    // 주둥이
-    ctx.fillStyle = '#f4f2f6';
-    ctx.beginPath(); ctx.ellipse(cx, cy + h * 0.11, w * 0.1, h * 0.075, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#f0899f';
-    ctx.beginPath(); ctx.moveTo(cx - w * 0.022, cy + h * 0.075); ctx.lineTo(cx + w * 0.022, cy + h * 0.075); ctx.lineTo(cx, cy + h * 0.105); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#4a4a58'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.105); ctx.lineTo(cx, cy + h * 0.135); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.135); ctx.quadraticCurveTo(cx - w * 0.035, cy + h * 0.165, cx - w * 0.055, cy + h * 0.125); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy + h * 0.135); ctx.quadraticCurveTo(cx + w * 0.035, cy + h * 0.165, cx + w * 0.055, cy + h * 0.125); ctx.stroke();
-    // 수염
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3;
-    [[-1, 0.09], [-1, 0.125], [-1, 0.16], [1, 0.09], [1, 0.125], [1, 0.16]].forEach(([s, dy]) => {
-      ctx.beginPath(); ctx.moveTo(cx + s * w * 0.085, cy + h * dy);
-      ctx.quadraticCurveTo(cx + s * w * 0.2, cy + h * (dy - 0.02), cx + s * w * 0.3, cy + h * (dy + (dy > 0.12 ? 0.03 : -0.02))); ctx.stroke();
-    });
-    addNoise(ctx, w, h, 7, rnd);
-  }
-
   function drawDoc(ctx, w, h, rnd) {
     ctx.fillStyle = '#e6e1d8'; ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 12; i++) {
@@ -815,8 +678,8 @@
     { name: 'IMG_20261217_1509.jpg', date: [2026, 11, 17, 15, 9], seed: 103, scene: drawBeach, dup: true, quality: 0.62 },
     { name: 'IMG_20261216_1002.jpg', date: [2026, 11, 16, 10, 2], seed: 105, scene: (c, w, h, r) => drawSelfie(c, w, h, r, 0) },
     { name: 'IMG_20261216_1857.jpg', date: [2026, 11, 16, 18, 57], seed: 106, scene: (c, w, h, r) => drawSelfie(c, w, h, r, 1) },
-    { name: 'IMG_20261216_1421.jpg', date: [2026, 11, 16, 14, 21], seed: 107, scene: drawDog },
-    { name: 'IMG_20261215_1130.jpg', date: [2026, 11, 15, 11, 30], seed: 108, scene: drawCat },
+    { name: 'IMG_20261216_1421.jpg', date: [2026, 11, 16, 14, 21], src: 'samples/dog-boxer.jpg' },
+    { name: 'IMG_20261215_1130.jpg', date: [2026, 11, 15, 11, 30], src: 'samples/cat-tabby.jpg' },
     { name: 'IMG_20261215_0935.jpg', date: [2026, 11, 15, 9, 35], seed: 109, scene: drawDoc },
     { name: 'IMG_20261215_2104.jpg', date: [2026, 11, 15, 21, 4], seed: 110, scene: drawNightCity },
     { name: 'IMG_20261214_1648.jpg', date: [2026, 11, 14, 16, 48], seed: 111, scene: drawBlurSea, quality: 0.86 },
@@ -847,8 +710,18 @@
   async function generate() {
     const files = [];
     for (const spec of SPECS) {
-      const canvas = renderScene(spec);
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', spec.quality || 0.9));
+      let blob = null;
+      if (spec.src) {
+        // CC0 실사 반려동물 사진 (photo-tidy/samples/) — 로컬 파일로 불러와요
+        try {
+          const res = await fetch(spec.src);
+          if (res.ok) blob = await res.blob();
+        } catch (e) { /* 오프라인이면 건너뜀 */ }
+        if (!blob) continue;
+      } else {
+        const canvas = renderScene(spec);
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', spec.quality || 0.9));
+      }
       const d = spec.date;
       const dt = new Date(d[0], d[1], d[2], d[3], d[4], 0);
       files.push(new File([blob], spec.name, { type: 'image/jpeg', lastModified: dt.getTime() }));

@@ -737,6 +737,7 @@
       scores: cat.score,
       flags: flagRes.flags,
       dupOf: flagRes.dupOf,
+      dupInfo: flagRes.dupInfo || null,
       aiTop: aiTop,
       usedAi: !!preds,
     };
