@@ -270,14 +270,14 @@
     if (preds && preds.length) {
       for (const p of preds) {
         const cat = mapAiCategory(p.className);
-        if (cat) score[cat] = Math.max(score[cat], Math.min(0.95, p.probability * 1.3));
+        if (cat) score[cat] = Math.max(score[cat], Math.min(0.99, p.probability * 1.3));
       }
     }
 
     const h = {};
     if (m.whiteRatio > 0.55 && m.brightRatio > 0.30 && m.satMean < 0.16 && m.skinRatio < 0.08) h.docs = 0.95;
     if (m.lumaMean >= TH.darkLuma && m.lumaMean < TH.nightLumaMax && m.darkRatio > TH.nightDarkRatio) h.night = 0.93;
-    if (m.skinRatio > 0.11) h.people = Math.min(0.97, 0.76 + m.skinRatio * 1.2);
+    if (m.skinRatio > 0.11) h.people = Math.min(0.95, 0.76 + m.skinRatio * 1.2);
     if (m.warmRatio > 0.20 && m.satMean > 0.25) h.food = Math.min(0.86, 0.52 + m.warmRatio * 0.9);
     if (m.blueRatio > 0.30) h.travel = Math.max(h.travel || 0, Math.min(0.90, 0.55 + (m.blueRatio - 0.30) * 0.9));
     if (m.greenRatio > 0.20 && m.greenRatio >= m.blueRatio) {
