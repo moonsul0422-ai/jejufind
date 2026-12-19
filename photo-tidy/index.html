@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>포토정리 — 로컬 AI 사진 정리</title>
+<meta name="description" content="흔들림·중복·어두운 사진을 찾아내고 일상 카테고리 폴더로 정리해 주는 100% 기기 내 로컬 처리 사진 정리 앱. 사진은 외부로 전송되지 않아요.">
+<meta name="theme-color" content="#f5f3f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="포토정리">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+<script src="analysis.js" defer></script>
+<script src="sample.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-logo">🗂️</span><span>포토정리</span></div>
+  <div class="privacy-badge" title="선택한 사진은 서버로 전송되지 않고 이 브라우저 안에서만 분석돼요">🔒 100% 기기 내 로컬 처리 · 외부 전송 없음</div>
+  <button id="addMoreBtn" class="btn ghost sm hidden" type="button">＋ 사진 추가</button>
+</header>
+
+<main>
+  <div class="ai-strip" id="aiStatus" data-state="loading" role="status" aria-live="polite">
+    <span class="ai-dot"></span>
+    <span class="ai-text" id="aiStatusText">로컬 AI 모델 준비 중… 0%</span>
+    <span class="ai-bar"><i id="aiProgressBar"></i></span>
+  </div>
+
+  <!-- 첫 화면 -->
+  <section class="hero" id="hero">
+    <div class="hero-kicker">🔒 100% 기기 내 로컬 처리 · 외부 전송 없음</div>
+    <h1>사진 정리,<br><em>기기 안에서</em> 끝내요.</h1>
+    <p class="hero-desc">흔들린 사진·중복 사진·어두운 사진을 로컬 AI가 찾아내고, 일상 카테고리 폴더로 정리해 드려요.<br>사진은 단 한 장도 밖으로 나가지 않아요.</p>
+    <div class="hero-actions">
+      <button id="pickBtn" class="btn primary lg" type="button">📷 사진 선택하기</button>
+      <button id="sampleBtn" class="btn glass lg" type="button">✨ 샘플 사진으로 체험하기</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <div class="dropzone" id="dropzone">여기로 사진을 끌어다 놓아도 돼요 <span>(여러 장 선택 가능)</span></div>
+    <div class="feature-row">
+      <div class="feature glass"><span>🤖</span><b>로컬 AI 분류</b><p>브라우저 안에서 도는 MobileNet v2로 음식·풍경·인물·반려동물 등을 알아서 나눠요. 오프라인이면 규칙 기반으로 자동 전환!</p></div>
+      <div class="feature glass"><span>🧹</span><b>삭제 추천</b><p>흔들림·중복·어두움을 자동 판별해 모아주고, 지울지 말지는 직접 고르세요.</p></div>
+      <div class="feature glass"><span>📦</span><b>폴더로 내보내기</b><p>정리된 폴더 구조 그대로 ZIP으로 받거나 PC 폴더에 바로 저장해요.</p></div>
+    </div>
+  </section>
+
+  <!-- 워크스페이스 -->
+  <section class="workspace hidden" id="workspace">
+    <div class="summary glass-card" id="summaryBar">
+      <div class="sum-main"><b id="sumCount">0</b>장 · <span id="sumSize">0 KB</span></div>
+      <div class="sum-chips">
+        <span class="chip safe">🔒 외부 전송 0</span>
+        <span class="chip" id="sumAi">🤖 로컬 AI 준비 중…</span>
+        <span class="chip" id="sumScan">⏳ 분석 중</span>
+      </div>
+      <div class="sum-actions">
+        <button id="exportBtn" class="btn primary sm" type="button">📦 내보내기</button>
+        <button id="resetBtn" class="btn ghost sm" type="button">초기화</button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="보기 탭">
+      <button class="tab" role="tab" data-tab="all" type="button">전체 사진 <i class="tc" id="tabAllCount"></i></button>
+      <button class="tab active" role="tab" data-tab="folders" type="button">폴더 정리</button>
+      <button class="tab" role="tab" data-tab="delete" type="button">🗑️ 삭제 추천 <i class="tc danger" id="tabDelCount"></i></button>
+      <button class="tab" role="tab" data-tab="dates" type="button">날짜별 정리</button>
+    </nav>
+
+    <!-- 폴더 정리 -->
+    <section class="panel" id="panel-folders" role="tabpanel">
+      <div class="stage glass-card" id="stage">
+        <div class="stage-top">
+          <div>
+            <h2 id="stageTitle">사진을 분석할 준비 중…</h2>
+            <p id="stageSub">로컬 AI가 한 장씩 살펴보는 중…</p>
+          </div>
+          <span class="stage-count" id="stageCount">0 / 0</span>
+        </div>
+        <div class="stage-bar"><i id="stageBar"></i></div>
+        <div class="inbox" id="inbox" aria-live="polite"></div>
+        <div class="stage-done-actions" id="stageDoneActions" hidden>
+          <button class="btn primary sm" id="goDeleteBtn" type="button">🗑️ 삭제 추천 확인하기</button>
+          <button class="btn glass sm" id="goExportBtn" type="button">📦 정리 결과 내보내기</button>
+        </div>
+      </div>
+      <div class="folders-grid" id="foldersGrid"></div>
+    </section>
+
+    <!-- 전체 사진 -->
+    <section class="panel hidden" id="panel-all" role="tabpanel">
+      <div class="panel-head glass-card">
+        <div><h2>전체 사진</h2><p id="allSub">0장</p></div>
+      </div>
+      <div class="photo-grid" id="allGrid"></div>
+    </section>
+
+    <!-- 삭제 추천 -->
+    <section class="panel hidden" id="panel-delete" role="tabpanel">
+      <div class="del-hero glass-card" id="delHero">
+        <div class="del-hero-left">
+          <div class="del-label">확보 가능 용량</div>
+          <div class="del-size"><span id="delHeroSize">0 KB</span></div>
+          <div class="del-sub"><b id="delHeroCount">0장</b> 삭제 예정 · <span id="delHeroTotal">추천 0장</span></div>
+        </div>
+        <div class="del-hero-right">
+          <div class="del-bar"><i id="delBar"></i></div>
+          <p class="del-note">최종 결정은 직접! <b>삭제 예정</b>으로 체크된 사진만 내보내기에서 빠져요. 실제 사진은 절대 자동으로 지워지지 않아요.</p>
+        </div>
+        <div class="del-actions">
+          <button class="btn glass sm" id="delAllKeepBtn" type="button">🌿 모두 남기기</button>
+          <button class="btn primary sm" id="delAllDeleteBtn" type="button">🗑️ 모두 삭제 예정</button>
+        </div>
+      </div>
+      <div class="del-grid" id="delGrid"></div>
+      <div class="empty-state glass-card hidden" id="delEmpty">
+        <div class="empty-emoji">🎉</div>
+        <h3>삭제 추천 사진이 없어요</h3>
+        <p>흔들림·중복·어두운 사진이 발견되면 여기에 모아 드려요.</p>
+      </div>
+    </section>
+
+    <!-- 날짜별 정리 -->
+    <section class="panel hidden" id="panel-dates" role="tabpanel">
+      <div class="dates-wrap" id="datesWrap"></div>
+    </section>
+  </section>
+
+  <footer class="foot">
+    <span>🔒 사진은 이 브라우저 안에서만 분석·정리돼요 · 서버 없음 · 계정 없음</span>
+  </footer>
+</main>
+
+<!-- 모달: 내보내기 -->
+<div class="modal-backdrop hidden" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="modal">
+    <button class="modal-close" data-close="exportModal" type="button" aria-label="닫기">✕</button>
+    <h2 id="exportTitle">📦 정리 결과 내보내기</h2>
+    <p class="modal-desc">선택한 사진을 폴더 구조 그대로 내려받아요. 사진은 외부로 전송되지 않고 이 기기에서 바로 ZIP이 만들어져요.</p>
+    <div class="export-preview" id="exportPreview"></div>
+    <label class="opt-row">
+      <input type="checkbox" id="optIncludeDelete">
+      <span><b>삭제 예정 사진도 함께 받기</b> — <code>삭제 추천/</code> 폴더로 따로 넣어요. 끄면 삭제 예정 사진은 완전히 빠져요.</span>
+    </label>
+    <label class="opt-row">
+      <input type="checkbox" id="optFolders" checked>
+      <span><b>카테고리별 폴더로 나누기</b> — 끄면 한 폴더(<code>정리된 사진/</code>)로 모아서 넣어요.</span>
+    </label>
+    <div class="export-progress" id="exportProgress" hidden><i id="exportBar"></i></div>
+    <div class="export-status" id="exportStatus"></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="zipBtn" type="button">⬇️ ZIP으로 내려받기</button>
+      <button class="btn glass" id="fsBtn" type="button" hidden>📁 폴더에 직접 저장</button>
+    </div>
+    <p class="modal-fine" id="fsNote"></p>
+  </div>
+</div>
+
+<!-- 모달: 폴더 상세 -->
+<div class="modal-backdrop hidden" id="folderModal" role="dialog" aria-modal="true">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="folderModal" type="button" aria-label="닫기">✕</button>
+    <h2 id="folderModalTitle">폴더</h2>
+    <p class="modal-desc" id="folderModalSub"></p>
+    <div class="photo-grid" id="folderModalGrid"></div>
+  </div>
+</div>
+
+<!-- 라이트박스 -->
+<div class="modal-backdrop lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lightbox-inner">
+    <button class="modal-close" id="lightboxClose" type="button" aria-label="닫기">✕</button>
+    <img id="lightboxImg" alt="">
+    <div class="lightbox-meta" id="lightboxMeta"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

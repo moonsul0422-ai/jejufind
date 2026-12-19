@@ -1,0 +1,20 @@
+{
+  "name": "포토정리 — 로컬 AI 사진 정리",
+  "short_name": "포토정리",
+  "description": "흔들림·중복·어두운 사진을 로컬 AI가 찾아내고 일상 카테고리 폴더로 정리해 주는 100% 기기 내 로컬 처리 사진 정리 앱. 사진은 외부로 전송되지 않아요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#f5f3f0",
+  "background_color": "#f5f3f0",
+  "categories": ["photo", "productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
