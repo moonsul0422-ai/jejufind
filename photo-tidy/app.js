@@ -133,7 +133,7 @@
     state.ai.status = 'loading';
     let p = 0;
     const timer = setInterval(() => {
-      p = Math.min(93, p + (94 - p) * 0.055 + 0.5);
+      p = Math.min(96, p + (97 - p) * 0.055 + 0.5);
       state.ai.progress = Math.round(p);
       setAiUI('loading', p, '로컬 AI 모델 준비 중… ' + Math.round(p) + '%');
     }, 180);
@@ -141,7 +141,7 @@
       if (!window.tf || !window.mobilenet) throw new Error('TensorFlow.js를 불러오지 못했어요');
       try { await window.tf.ready(); } catch (e) {}
       const modelUrl = new URL('models/mobilenet/model.json', document.baseURI).href;
-      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('모델 로딩 시간 초과')), 60000));
+      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('모델 로딩 시간 초과')), 120000));
       const model = await Promise.race([
         window.mobilenet.load({ version: 2, alpha: 1.0, modelUrl, inputRange: [0, 1] }),
         timeout,

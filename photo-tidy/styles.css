@@ -592,8 +592,9 @@ body.dragging::after {
   .summary { padding: 10px 12px; gap: 8px; }
   .sum-chips { order: 3; width: 100%; }
   .sum-actions { margin-left: auto; }
-  .tabs { border-radius: 22px; }
-  .tab { padding: 9px 12px; font-size: 12.5px; }
+  .tabs { border-radius: 22px; gap: 2px; padding: 5px; }
+  .tab { padding: 8px 8px; font-size: 11.5px; gap: 3px; }
+  .tab .tc { min-width: 16px; padding: 1px 4px; font-size: 9.5px; }
   .inbox-item { width: 62px; height: 62px; border-radius: 15px; }
   .folders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .folder-card { min-height: 128px; padding: 18px 12px 11px; }
